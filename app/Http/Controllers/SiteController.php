@@ -576,6 +576,51 @@ class SiteController extends Controller
 
 
     /**
+     * Monta os extras do modelo "Profissional": textos do topo, selo, redes e a galeria de trabalhos
+     * (fotos novas enviadas + as já salvas que não foram marcadas para remover).
+     */
+    private function perfilDoRequest(Request $request, EmpresaSite $site): array
+    {
+        $request->validate([
+            'perfil'                 => 'array',
+            'perfil.*'               => 'nullable|string|max:160',
+            'perfil_galeria'         => 'nullable|array|max:12',
+            'perfil_galeria.*'       => 'image|max:4096',
+            'perfil_galeria_remover' => 'nullable|array',
+        ]);
+
+        $atual  = $site->perfil ?? [];
+        $campos = ['cidade', 'chamada', 'titulo_hero', 'destaque_hero', 'selo_linha1', 'selo_linha2', 'cta_titulo', 'cta_destaque', 'tiktok', 'instagram'];
+        $perfil = [];
+        foreach ($campos as $c) {
+            $v = trim((string) $request->input("perfil.$c", ''));
+            if ($v !== '') {
+                $perfil[$c] = in_array($c, ['tiktok', 'instagram']) ? ltrim($v, '@') : $v;
+            }
+        }
+
+        $remover = (array) $request->input('perfil_galeria_remover', []);
+        $galeria = [];
+        foreach ((array) ($atual['galeria'] ?? []) as $foto) {
+            if (in_array($foto, $remover, true)) {
+                if (str_starts_with($foto, 'sites/') && Storage::disk('public')->exists($foto)) {
+                    Storage::disk('public')->delete($foto);
+                }
+                continue;
+            }
+            $galeria[] = $foto;
+        }
+        foreach ((array) $request->file('perfil_galeria', []) as $arquivo) {
+            $galeria[] = $arquivo->store('sites/galeria/' . $site->id, 'public');
+        }
+        if ($galeria) {
+            $perfil['galeria'] = array_values(array_slice($galeria, 0, 24));
+        }
+
+        return $perfil;
+    }
+
+    /**
      * Salva as configurações atualizadas do site
      */
     public function update(Request $request, EmpresaSite $site)
@@ -656,6 +701,11 @@ class SiteController extends Controller
             'blog_automatico' => $request->input('blog_automatico') == 'on' ? 1 : 0,
             'dominio_personalizado'  => EmpresaSite::normalizeHost($request->dominio_personalizado), // ← ADD
             ];
+
+        // Extras do modelo "Profissional" (só vêm no formulário quando esse bloco existe na tela).
+        if ($request->has('perfil')) {
+            $data['perfil'] = $this->perfilDoRequest($request, $site);
+        }
 
 
         // Upload logo

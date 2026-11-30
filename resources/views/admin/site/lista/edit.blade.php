@@ -307,6 +307,98 @@
                                     </div>
                                 </div>
 
+                                <!-- Seção: extras do modelo "Profissional" (aparece só com esse template) -->
+                                @php
+                                    $tplProfissional = $templates->firstWhere('slug', 'profissional');
+                                    $perfil = old('perfil', $site->perfil ?? []);
+                                    $perfilGaleria = $site->perfil['galeria'] ?? [];
+                                @endphp
+                                @if($tplProfissional)
+                                <div class="form-section modern-section" id="secao-perfil" data-template="{{ $tplProfissional->id }}"
+                                     style="display: {{ (string) old('template_id', $site->template_id) === (string) $tplProfissional->id ? 'block' : 'none' }}">
+                                    <div class="section-header">
+                                        <h5 class="section-title">
+                                            <i class="fas fa-user-cog section-icon"></i>
+                                            Modelo Profissional: topo, selo, trabalhos e redes
+                                        </h5>
+                                    </div>
+                                    <p class="text-muted" style="margin-top:-6px">A foto do topo é a <strong>Capa</strong>; os serviços vêm da seção <strong>Serviços</strong> e os diferenciais dos <strong>Itens do Sobre Nós</strong>.</p>
+
+                                    <div class="row">
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_chamada">Profissão / chamada</label>
+                                            <input type="text" name="perfil[chamada]" id="perfil_chamada" class="form-control modern-input" placeholder="Ex.: Eletricista e reformas" value="{{ $perfil['chamada'] ?? '' }}">
+                                        </div></div>
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_cidade">Cidade / região que atende</label>
+                                            <input type="text" name="perfil[cidade]" id="perfil_cidade" class="form-control modern-input" placeholder="Ex.: Rio de Janeiro" value="{{ $perfil['cidade'] ?? '' }}">
+                                        </div></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_titulo_hero">Título grande do topo</label>
+                                            <input type="text" name="perfil[titulo_hero]" id="perfil_titulo_hero" class="form-control modern-input" placeholder="Ex.: Eletricista no Rio" value="{{ $perfil['titulo_hero'] ?? '' }}">
+                                        </div></div>
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_destaque_hero">Frase em destaque (na cor primária)</label>
+                                            <input type="text" name="perfil[destaque_hero]" id="perfil_destaque_hero" class="form-control modern-input" placeholder="Ex.: sem dor de cabeça" value="{{ $perfil['destaque_hero'] ?? '' }}">
+                                        </div></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_selo1">Selo sobre a foto (linha pequena)</label>
+                                            <input type="text" name="perfil[selo_linha1]" id="perfil_selo1" class="form-control modern-input" placeholder="Ex.: Serviço com" value="{{ $perfil['selo_linha1'] ?? '' }}">
+                                        </div></div>
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_selo2">Selo sobre a foto (linha grande)</label>
+                                            <input type="text" name="perfil[selo_linha2]" id="perfil_selo2" class="form-control modern-input" placeholder="Ex.: Garantia (deixe vazio para não mostrar)" value="{{ $perfil['selo_linha2'] ?? '' }}">
+                                        </div></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_cta1">Chamada final</label>
+                                            <input type="text" name="perfil[cta_titulo]" id="perfil_cta1" class="form-control modern-input" placeholder="Ex.: Problema elétrico?" value="{{ $perfil['cta_titulo'] ?? '' }}">
+                                        </div></div>
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_cta2">Chamada final (destaque)</label>
+                                            <input type="text" name="perfil[cta_destaque]" id="perfil_cta2" class="form-control modern-input" placeholder="Ex.: Chama agora." value="{{ $perfil['cta_destaque'] ?? '' }}">
+                                        </div></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_tiktok"><i class="fab fa-tiktok me-1"></i>TikTok</label>
+                                            <input type="text" name="perfil[tiktok]" id="perfil_tiktok" class="form-control modern-input" placeholder="@usuario" value="{{ $perfil['tiktok'] ?? '' }}">
+                                        </div></div>
+                                        <div class="col-md-6"><div class="form-group">
+                                            <label class="form-label" for="perfil_instagram"><i class="fab fa-instagram me-1"></i>Instagram</label>
+                                            <input type="text" name="perfil[instagram]" id="perfil_instagram" class="form-control modern-input" placeholder="@usuario" value="{{ $perfil['instagram'] ?? '' }}">
+                                        </div></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="perfil_galeria"><i class="fas fa-images me-1"></i>Fotos de trabalhos (seção "Trabalhos")</label>
+                                        <input type="file" name="perfil_galeria[]" id="perfil_galeria" class="form-control modern-file" accept="image/*" multiple>
+                                        <small class="text-muted">Pode escolher várias de uma vez (até 12 por envio, 4 MB cada).</small>
+                                        @if(!empty($perfilGaleria))
+                                            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
+                                                @foreach($perfilGaleria as $foto)
+                                                    <label style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.85rem;cursor:pointer">
+                                                        <img src="{{ asset('storage/' . $foto) }}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:10px">
+                                                        <span><input type="checkbox" name="perfil_galeria_remover[]" value="{{ $foto }}"> remover</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        var sel = document.getElementById('template_id'), box = document.getElementById('secao-perfil');
+                                        if (sel && box) sel.addEventListener('change', function () { box.style.display = sel.value === box.dataset.template ? 'block' : 'none'; });
+                                    });
+                                </script>
+                                @endif
+
                                 <!-- Seção 4: Serviços -->
                                 <div class="form-section modern-section">
                                     <div class="section-header">

@@ -27,6 +27,7 @@ class EmpresaSite extends Model
         'sobre_descricao',
         'sobre_imagem',
         'sobre_itens',
+        'perfil', // extras do modelo Profissional (resources/views/site/profissional.blade.php)
         'whatsapp',
         'galeria_url',
         'instagram',
@@ -39,6 +40,7 @@ class EmpresaSite extends Model
     protected $casts = [
         'cores' => 'array',
         'sobre_itens' => 'array',
+        'perfil' => 'array',
         'ativo' => 'boolean',
         'blog_automatico' => 'boolean',
     ];
