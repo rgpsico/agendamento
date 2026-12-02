@@ -589,8 +589,19 @@ class EmpresaController extends Controller
         // Substituir a data da aula no array de dados validados
         $validatedData['data_da_aula'] = $dataAulaFormatoAmericano;
 
+        // Professora com uma única unidade: a aula fica nessa unidade e respeita o limite de alunos por horário.
+        $unidades = \App\Models\Unidade::where('ativo', true)
+            ->whereHas('professores', fn ($q) => $q->where('professores.id', $validatedData['professor_id']))->get();
+        $unidade = $unidades->count() === 1 ? $unidades->first() : null;
+        if ($unidade && \App\Support\VagasHorario::lotado($unidade, (int) $validatedData['professor_id'], $validatedData['data_da_aula'], (string) $validatedData['horario'])) {
+            return redirect()->back()->withInput()->with('error', 'Horário lotado: já são ' . $unidade->capacidade() . ' alunos com essa professora nesse horário.');
+        }
+
         // Criação da nova aula com os dados validados
         $aula = Agendamento::create($validatedData);
+        if ($unidade) {
+            $aula->forceFill(['unidade_id' => $unidade->id])->save();
+        }
 
         // Redireciona para alguma rota ou página após a criação
         return redirect()->back()->with('success', 'Aula criada com sucesso!');

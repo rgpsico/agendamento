@@ -76,6 +76,11 @@ class Agendamento extends Model
         return $this->belongsTo(Professor::class, 'professor_id', 'id');
     }
 
+    public function unidade()
+    {
+        return $this->belongsTo(Unidade::class, 'unidade_id', 'id');
+    }
+
     public function modalidade()
     {
         return $this->belongsTo(Modalidade::class, 'modalidade_id', 'id');

@@ -135,6 +135,11 @@ class Empresa extends Model
         return $this->hasMany(Professor::class, 'empresa_id', 'id');
     }
 
+    public function unidades()
+    {
+        return $this->hasMany(Unidade::class, 'empresa_id', 'id');
+    }
+
     public static function createEmpresa(array $data)
     {
         $empresa = self::create([

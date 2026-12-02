@@ -223,6 +223,10 @@
                             <span class="menu-arrow"></span>
                         </a>
                         <ul>
+                            <li><a href="{{ route('grade.index') }}">Agenda do dia</a></li>
+                            @if(auth()->check() && \App\Models\Empresa::where('user_id', auth()->id())->exists())
+                            <li><a href="{{ route('unidades.index') }}">Unidades</a></li>
+                            @endif
                             <li><a href="{{ route('agenda.index') }}">Listar Aulas</a></li>
                             <li><a href="{{ route('agenda.calendario') }}">Calendário</a></li>
                         </ul>

@@ -253,3 +253,15 @@ Route::resource('site-templates', SiteTemplateController::class)->middleware(['a
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/relatorios', [\App\Http\Controllers\AnalyticsController::class, 'dashboard'])->name('admin.analytics.dashboard');
 });
+
+// Unidades da empresa e agenda do dia (horário × unidade, com professora, alunos e vagas)
+Route::prefix('cliente')->middleware('auth')->group(function () {
+    Route::get('/agenda-do-dia', [\App\Http\Controllers\GradeController::class, 'index'])->name('grade.index');
+    Route::post('/agenda-do-dia', [\App\Http\Controllers\GradeController::class, 'store'])->name('grade.store');
+    Route::delete('/agenda-do-dia/{agendamento}', [\App\Http\Controllers\GradeController::class, 'destroy'])->whereNumber('agendamento')->name('grade.destroy');
+
+    Route::get('/unidades', [\App\Http\Controllers\UnidadeController::class, 'index'])->name('unidades.index');
+    Route::post('/unidades', [\App\Http\Controllers\UnidadeController::class, 'store'])->name('unidades.store');
+    Route::put('/unidades/{unidade}', [\App\Http\Controllers\UnidadeController::class, 'update'])->whereNumber('unidade')->name('unidades.update');
+    Route::post('/unidades/{unidade}/ativo', [\App\Http\Controllers\UnidadeController::class, 'ativo'])->whereNumber('unidade')->name('unidades.ativo');
+});

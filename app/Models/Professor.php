@@ -96,6 +96,11 @@ class Professor extends Model
         return $this->belongsTo(Empresa::class, 'empresa_id', 'id');
     }
 
+    public function unidades()
+    {
+        return $this->belongsToMany(Unidade::class, 'professor_unidade', 'professor_id', 'unidade_id');
+    }
+
 
     // protected static function boot()
     // {
