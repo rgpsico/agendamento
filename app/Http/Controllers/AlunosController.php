@@ -25,6 +25,24 @@ class AlunosController extends Controller
         $this->model = $model;
     }
 
+    /**
+     * O usuário da rota precisa ser aluno de uma professora da minha empresa (o master vê todos).
+     * A proteção da rota (dono:aluno) lê o {id} como id de aluno, mas aqui ele é id de usuário, então ela não barrava.
+     */
+    private function alunoDaMinhaEmpresa($usuarioId): Usuario
+    {
+        $usuario = $this->model::findOrFail($usuarioId);
+        if (Auth::user()->isMasterUser()) {
+            return $usuario;
+        }
+
+        $aluno = Alunos::where('usuario_id', $usuario->id)->first();
+        $professores = Professor::whereIn('empresa_id', \App\Support\EmpresasDoUsuario::ids(Auth::user()) ?: [0])->pluck('id');
+        abort_unless($aluno && AlunoProfessor::where('aluno_id', $aluno->id)->whereIn('professor_id', $professores)->exists(), 404);
+
+        return $usuario;
+    }
+
     public function index()
     {
 
@@ -35,9 +53,28 @@ class AlunosController extends Controller
 
         $professor_id = Auth::user()->professor->id;
 
-        $professor = Professor::with('alunos.usuario')->find($professor_id);
+        // Dono vê os alunos de toda a equipe; professora, só os dela (antes o dono só via os ligados a ele)
+        $professores = \App\Support\AulasVisiveis::professorIds(Auth::user()) ?: [$professor_id];
+        $ids = AlunoProfessor::whereIn('professor_id', $professores)->distinct()->pluck('aluno_id');
+        $model = Alunos::with('usuario')->whereIn('id', $ids)->get()
+            ->filter(fn ($a) => $a->usuario)
+            ->sortBy(fn ($a) => mb_strtolower($a->usuario->nome ?? ''))->values();
 
-        $model = $professor->alunos;
+        // Plano ativo, última aula e mensalidade em atraso de cada aluno (tudo de uma vez, sem uma consulta por aluno)
+        $empresas = \App\Support\EmpresasDoUsuario::ids(Auth::user());
+        $planos = \Illuminate\Support\Facades\DB::table('aluno_planos')
+            ->join('planos_alunos', 'planos_alunos.id', '=', 'aluno_planos.plano_id')
+            ->whereIn('aluno_planos.aluno_id', $ids)->whereIn('planos_alunos.empresa_id', $empresas ?: [0])
+            ->where('aluno_planos.status', 'ativo')
+            ->pluck('planos_alunos.nome', 'aluno_planos.aluno_id');
+        $ultimaAula = \App\Support\VagasHorario::ativos(\App\Models\Agendamento::query())
+            ->whereIn('aluno_id', $ids)->whereIn('professor_id', $professores)
+            ->whereDate('data_da_aula', '<=', now()->toDateString())
+            ->selectRaw('aluno_id, MAX(data_da_aula) as ultima')->groupBy('aluno_id')->pluck('ultima', 'aluno_id');
+        $emAtraso = \App\Models\Receita::whereIn('usuario_id', $model->pluck('usuario_id'))
+            ->where('status', 'PENDENTE')->whereDate('data_vencimento', '<', now()->toDateString())
+            ->selectRaw('usuario_id, COUNT(*) as n')->groupBy('usuario_id')->pluck('n', 'usuario_id');
+        $comMensalidade = \App\Models\Receita::whereIn('usuario_id', $model->pluck('usuario_id'))->distinct()->pluck('usuario_id')->flip();
 
         return view(
             $this->view . '.index',
@@ -45,7 +82,11 @@ class AlunosController extends Controller
                 'pageTitle' => $this->pageTitle,
                 'view' => $this->view,
                 'route' => $this->route,
-                'model' => $model
+                'model' => $model,
+                'planos' => $planos,
+                'ultimaAula' => $ultimaAula,
+                'emAtraso' => $emAtraso,
+                'comMensalidade' => $comMensalidade,
             ]
         );
     }
@@ -85,7 +126,7 @@ class AlunosController extends Controller
     public function edit($id)
     {
 
-        $model = $this->model::findOrFail($id);
+        $model = $this->alunoDaMinhaEmpresa($id);
 
         $fillable = [
             'nome',
@@ -112,13 +153,42 @@ class AlunosController extends Controller
 
     public function show($id)
     {
-        $model = $this->model::findOrFail($id);
+        // $id é o usuário do aluno; só abre aluno das professoras da minha empresa
+        $model = $this->alunoDaMinhaEmpresa($id);
+        $aluno = Alunos::where('usuario_id', $model->id)->first();
+
+        // Só o que é desta empresa: aulas com as professoras visíveis, planos da empresa, receitas (filtradas pela empresa logada)
+        $professores = \App\Support\AulasVisiveis::professorIds(Auth::user());
+        $empresas = \App\Support\EmpresasDoUsuario::ids(Auth::user());
+
+        $aulas = $aluno ? \App\Models\Agendamento::with('professor.usuario', 'servico', 'unidade')
+            ->where('aluno_id', $aluno->id)->whereIn('professor_id', $professores ?: [0]) : null;
+        $hoje = now()->toDateString();
+        $proximas = $aulas ? (clone $aulas)->whereDate('data_da_aula', '>=', $hoje)->orderBy('data_da_aula')->orderBy('horario')->limit(5)->get() : collect();
+        $ultimas = $aulas ? (clone $aulas)->whereDate('data_da_aula', '<', $hoje)->orderByDesc('data_da_aula')->orderByDesc('horario')->limit(5)->get() : collect();
+        $doMes = $aulas ? (clone $aulas)->whereBetween('data_da_aula', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])->get() : collect();
+
+        $plano = $aluno ? \Illuminate\Support\Facades\DB::table('aluno_planos')
+            ->join('planos_alunos', 'planos_alunos.id', '=', 'aluno_planos.plano_id')
+            ->where('aluno_planos.aluno_id', $aluno->id)->whereIn('planos_alunos.empresa_id', $empresas ?: [0])
+            ->orderByRaw("aluno_planos.status = 'ativo' desc")->orderByDesc('aluno_planos.data_inicio')
+            ->select('planos_alunos.nome', 'planos_alunos.valor', 'aluno_planos.status', 'aluno_planos.data_inicio', 'aluno_planos.forma_pagamento')
+            ->first() : null;
+
+        $mensalidades = \App\Models\Receita::where('usuario_id', $model->id)
+            ->orderByDesc('data_vencimento')->limit(6)->get();
 
         return view(
             $this->view . '.show',
             [
                 'pageTitle' => $this->pageTitle,
-                'model' => $model
+                'model' => $model,
+                'proximas' => $proximas,
+                'ultimas' => $ultimas,
+                'aulasNoMes' => $doMes->reject(fn ($a) => in_array($a->status, \App\Support\VagasHorario::LIVRAM_VAGA, true))->count(),
+                'faltasNoMes' => $doMes->filter(fn ($a) => in_array($a->status, \App\Support\VagasHorario::LIVRAM_VAGA, true))->count(),
+                'plano' => $plano,
+                'mensalidades' => $mensalidades,
             ]
         );
     }
@@ -127,16 +197,22 @@ class AlunosController extends Controller
     public function update(Request $request, $id)
     {
         $professor_id = Auth::user()->professor->id;
-        // Updating User
 
+        // Só aluno da minha empresa; nunca cria conta nova nem muda senha ou tipo de usuário por aqui
+        $user = $this->alunoDaMinhaEmpresa($id);
+        $request->validate([
+            'nome' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:usuarios,email,' . $user->id,
+            'telefone' => 'nullable|string|max:30',
+        ]);
 
-
-        $dataNascimentoFormatada = DateTime::createFromFormat('d/m/Y', $request['data_nascimento'])->format('Y-m-d');
-        $request['data_nascimento'] = $dataNascimentoFormatada;
-        $user = Usuario::updateOrCreate(
-            ['id' => $id],
-            $request->only('nome', 'email', 'password', 'tipo_usuario', 'data_nascimento', 'telefone')
-        );
+        $nascimento = $request->filled('data_nascimento') ? DateTime::createFromFormat('d/m/Y', (string) $request['data_nascimento']) : null;
+        $user->forceFill([
+            'nome' => $request->input('nome'),
+            'email' => $request->input('email'),
+            'telefone' => $request->input('telefone'),
+            'data_nascimento' => $nascimento ? $nascimento->format('Y-m-d') : $user->data_nascimento,
+        ])->save();
 
         //Updating or Creating Aluno (Student)
         $student = Alunos::updateOrCreate(
@@ -146,13 +222,10 @@ class AlunosController extends Controller
 
         $request['professor_id'] = $professor_id;
 
-        $professorAluno = AlunoProfessor::create([
+        AlunoProfessor::firstOrCreate([ // antes criava um vínculo repetido a cada edição
             'aluno_id' => $student->id,
             'professor_id' => $request->professor_id
         ]);
-
-
-
 
         // Updating or Creating AlunoEndereco (StudentAddress)
         // $studentAddress = AlunoEndereco::updateOrCreate(
@@ -228,10 +301,15 @@ class AlunosController extends Controller
     {
 
 
-        $alunoProfessor = AlunoProfessor::where('aluno_id', $id)->where('professor_id', $professor_id)->first();
+        // O dono tira o aluno do estúdio inteiro (ele vê os alunos de toda a equipe); a professora, só da lista dela
+        $usuario = Auth::user();
+        $ehDono = $usuario && \App\Models\Empresa::where('user_id', $usuario->id)->exists();
+        $professores = $ehDono ? \App\Support\AulasVisiveis::professorIds($usuario) : [(int) $professor_id];
+
+        $alunoProfessor = AlunoProfessor::where('aluno_id', $id)->whereIn('professor_id', $professores ?: [0])->first();
 
         if ($alunoProfessor) {
-            $alunoProfessor->delete();
+            AlunoProfessor::where('aluno_id', $id)->whereIn('professor_id', $professores ?: [0])->delete();
 
             return response()->json(['message' => 'Excluído com sucesso'], 200);
         } else {

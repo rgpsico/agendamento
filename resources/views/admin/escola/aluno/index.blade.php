@@ -42,10 +42,12 @@
                                 <table class="datatable table table-hover table-center mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Id</th>
-                                            <th>Nomes</th>
+                                            <th>Nome</th>
                                             <th>Telefone</th>
                                             <th>E-mail</th>
+                                            <th>Plano</th>
+                                            <th>Última aula</th>
+                                            <th>Mensalidade</th>
                                             <th class="text-center">Ação</th>
                                         </tr>
                                     </thead>
@@ -55,10 +57,20 @@
                                       
                                   
                                         <tr class="linha_{{$aluno->id}}">
-                                            <td>{{$aluno->usuario->id}}</td>                           
                                             <td><a href="{{ route('alunos.show', ['id' => $aluno->usuario->id]) }}">{{$aluno->usuario->nome}}</a></td>
-                                            <td>{{ $aluno->usuario->telefone ?: '—' }}</td>
+                                            <td style="white-space:nowrap">{{ $aluno->usuario->telefone ?: '—' }}</td>
                                             <td>{{ $aluno->usuario->email }}</td>
+                                            <td>{{ $planos[$aluno->id] ?? '—' }}</td>
+                                            <td data-order="{{ $ultimaAula[$aluno->id] ?? '' }}" style="white-space:nowrap">{{ isset($ultimaAula[$aluno->id]) ? \Carbon\Carbon::parse($ultimaAula[$aluno->id])->format('d/m/Y') : '—' }}</td>
+                                            <td>
+                                                @if(($emAtraso[$aluno->usuario_id] ?? 0) > 0)
+                                                    <span class="badge bg-danger">Em atraso</span>
+                                                @elseif(isset($comMensalidade[$aluno->usuario_id]))
+                                                    <span class="badge bg-success">Em dia</span>
+                                                @else
+                                                    —
+                                                @endif
+                                            </td>
                                             <td class="text-center">
                                                 <div class="actions">
                                                     <a class="btn btn-sm bg-success-light" href="{{ route('alunos.show', ['id' => $aluno->usuario->id]) }}">

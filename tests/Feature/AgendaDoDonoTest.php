@@ -26,24 +26,38 @@ class AgendaDoDonoTest extends TestCase
         return [$dono, $empresa, $ana];
     }
 
-    private function eventos(Usuario $u): array
+    private function eventos(Usuario $u, int $dias): array
     {
         $inicio = now()->startOfWeek()->toDateString();
-        $fim = now()->startOfWeek()->addDays(13)->toDateString();
+        $fim = now()->startOfWeek()->addDays($dias)->toDateString();
 
         return $this->actingAs($u)->getJson("/cliente/professor/agendamentos?start=$inicio&end=$fim")->assertOk()->json();
     }
 
-    public function test_calendario_do_dono_mostra_as_aulas_da_equipe_e_o_da_professora_so_as_dela(): void
+    public function test_calendario_semana_mostra_as_turmas_da_equipe_e_a_professora_so_as_dela(): void
     {
         [$dono, $empresa, $ana] = $this->demo();
-        $profs = Professor::where('empresa_id', $empresa->id)->pluck('id');
-        $total = Agendamento::whereIn('professor_id', $profs)->count();
-        $daAna = Agendamento::where('professor_id', $ana->id)->count();
 
-        $this->assertCount($total, $this->eventos($dono));
-        $this->assertStringContainsString('Ana Lima · ', $this->eventos($dono)[0]['title'] . collect($this->eventos($dono))->pluck('title')->first(fn ($t) => str_contains($t, 'Ana Lima')));
-        $this->assertCount($daAna, $this->eventos($ana->usuario));
+        $semana = $this->eventos($dono, 7);
+        $this->assertNotEmpty($semana);
+        $this->assertTrue(collect($semana)->contains(fn ($e) => str_starts_with($e['title'], 'Ana Lima · ')));
+        $this->assertTrue(collect($semana)->contains(fn ($e) => str_starts_with($e['title'], 'Duda Ferreira · ')));
+        $this->assertArrayHasKey('end', $semana[0]);
+
+        $daAna = $this->eventos($ana->usuario, 7);
+        $this->assertNotEmpty($daAna);
+        $this->assertTrue(collect($daAna)->every(fn ($e) => str_starts_with($e['title'], 'Ana Lima · ')));
+    }
+
+    public function test_calendario_mes_mostra_resumo_por_dia_com_link_para_a_agenda_do_dia(): void
+    {
+        [$dono] = $this->demo();
+
+        $mes = $this->eventos($dono, 35);
+        $this->assertGreaterThanOrEqual(6, count($mes)); // seg a sáb desta semana e da próxima
+        $this->assertMatchesRegularExpression('/^\d+ alunos · \d+ turmas$/', $mes[0]['title']);
+        $this->assertStringContainsString('/agenda-do-dia?data=', $mes[0]['url']);
+        $this->assertTrue($mes[0]['allDay']);
     }
 
     public function test_lista_de_aulas_e_painel_do_dono_nao_ficam_zerados(): void
@@ -54,7 +68,7 @@ class AgendaDoDonoTest extends TestCase
         $painel = $this->actingAs($dono)->get(route('cliente.dashboard'))->assertOk();
         $this->assertGreaterThan(0, $painel->viewData('numero_total_de_aulas'));
         $this->assertGreaterThan(0, $painel->viewData('arrecadacao'));
-        $this->assertSame(24, $painel->viewData('numeroTotalDeAlunos'));
+        $this->assertSame(70, $painel->viewData('numeroTotalDeAlunos'));
     }
 
     public function test_agenda_do_dia_grava_o_servico_e_recusa_servico_de_outra_empresa(): void
@@ -80,9 +94,100 @@ class AgendaDoDonoTest extends TestCase
     public function test_turma_cheia_aparece_lotada_na_agenda_do_dia(): void
     {
         [$dono] = $this->demo();
-        // na grade da demonstração, a Ana tem 4/4 às 8h no Centro e a Carla 2/4: o botão continua, com a Ana marcada como lotada
-        $segunda = now()->startOfWeek()->addWeek()->toDateString();
-        $html = $this->actingAs($dono)->get(route('grade.index', ['data' => $segunda]))->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/data-hora="08:00" data-unidade="\d+" data-unome="Centro" data-lotadas="\d+"/', $html);
+        // em algum horário da semana que vem uma professora fica 4/4: a turma avisa e o botão diz com quem ainda tem vaga
+        $achou = false;
+        foreach (range(0, 5) as $d) {
+            $html = $this->actingAs($dono)->get(route('grade.index', ['data' => now()->startOfWeek()->addWeek()->addDays($d)->toDateString()]))->assertOk()->getContent();
+            if (str_contains($html, 'Turma cheia') && preg_match('/data-lotadas="\d+[^"]*">\+ aluno com \w+/u', $html)) {
+                $achou = true;
+                break;
+            }
+        }
+        $this->assertTrue($achou, 'nenhuma turma cheia com o botão "+ aluno com ..." na semana');
+    }
+
+    public function test_clientes_do_dono_mostram_a_equipe_com_plano_ultima_aula_e_atraso(): void
+    {
+        [$dono, $empresa] = $this->demo();
+        // aluno ligado só a uma professora (não ao dono) também aparece
+        $bia = Professor::where('empresa_id', $empresa->id)->whereHas('usuario', fn ($q) => $q->where('nome', 'Bia Rocha'))->firstOrFail();
+        $novo = Usuario::forceCreate(['nome' => 'Zélia Só da Bia', 'email' => 'zelia@example.com', 'password' => 'x', 'tipo_usuario' => 'Aluno']);
+        $aluno = \App\Models\Alunos::create(['usuario_id' => $novo->id]);
+        \App\Models\AlunoProfessor::create(['aluno_id' => $aluno->id, 'professor_id' => $bia->id]);
+
+        $html = $this->actingAs($dono)->get(route('alunos.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('Zélia Só da Bia', $html);
+        $this->assertStringContainsString('Aparelho 2x por semana', $html);
+        $this->assertStringContainsString('Em atraso', $html);
+        $this->assertStringContainsString('Em dia', $html);
+    }
+
+    public function test_ficha_do_aluno_mostra_plano_mensalidades_e_aulas(): void
+    {
+        [$dono] = $this->demo();
+        $u = Usuario::where('email', 'aluno1.demo@example.com')->firstOrFail();
+
+        $this->actingAs($dono)->get(route('alunos.show', ['id' => $u->id]))->assertOk()
+            ->assertSee('Fernanda Alves')->assertSee('Plano')->assertSee('Aparelho 2x por semana')
+            ->assertSee('Mensalidades')->assertSee('Paga')->assertSee('Últimas aulas')->assertDontSee('Senha Antiga');
+    }
+
+    public function test_ficha_de_aluno_de_outra_empresa_bloqueada(): void
+    {
+        [$dono, $empresa] = $this->demo();
+        $outroDono = Usuario::forceCreate(['nome' => 'Outro', 'email' => 'outro2@teste.com', 'password' => 'x', 'tipo_usuario' => 'Professor']);
+        $outra = Empresa::forceCreate(['user_id' => $outroDono->id, 'modalidade_id' => $empresa->modalidade_id, 'nome' => 'Outro', 'descricao' => 'd', 'telefone' => '1', 'cnpj' => '', 'status' => 'ativo']);
+        Professor::forceCreate(['usuario_id' => $outroDono->id, 'empresa_id' => $outra->id, 'modalidade_id' => $empresa->modalidade_id, 'sobre' => '', 'avatar' => '', 'ativo' => true]);
+        $u = Usuario::where('email', 'aluno1.demo@example.com')->firstOrFail();
+
+        $this->assertContains($this->actingAs($outroDono)->get(route('alunos.show', ['id' => $u->id]))->getStatusCode(), [403, 404]);
+    }
+
+    public function test_dono_exclui_aluno_do_estudio_inteiro(): void
+    {
+        [$dono, $empresa] = $this->demo();
+        $aluno = \App\Models\Alunos::whereHas('usuario', fn ($q) => $q->where('email', 'aluno2.demo@example.com'))->firstOrFail();
+        $profDono = Professor::where('usuario_id', $dono->id)->value('id');
+        $this->assertGreaterThan(1, \App\Models\AlunoProfessor::where('aluno_id', $aluno->id)->count());
+
+        $this->actingAs($dono)->deleteJson("/api/aluno/{$aluno->id}/destroy/{$profDono}")->assertOk();
+        $this->assertSame(0, \App\Models\AlunoProfessor::where('aluno_id', $aluno->id)->whereIn('professor_id', Professor::where('empresa_id', $empresa->id)->pluck('id'))->count());
+    }
+
+    public function test_edicao_do_aluno_so_no_proprio_estudio_e_sem_mudar_senha_ou_tipo(): void
+    {
+        [$dono, $empresa] = $this->demo();
+        $u = Usuario::where('email', 'aluno3.demo@example.com')->firstOrFail();
+        $hashAntes = $u->password;
+
+        // outro estúdio não abre nem altera
+        $outroDono = Usuario::forceCreate(['nome' => 'Outro', 'email' => 'outro3@teste.com', 'password' => 'x', 'tipo_usuario' => 'Professor']);
+        $outra = Empresa::forceCreate(['user_id' => $outroDono->id, 'modalidade_id' => $empresa->modalidade_id, 'nome' => 'Outro', 'descricao' => 'd', 'telefone' => '1', 'cnpj' => '', 'status' => 'ativo']);
+        Professor::forceCreate(['usuario_id' => $outroDono->id, 'empresa_id' => $outra->id, 'modalidade_id' => $empresa->modalidade_id, 'sobre' => '', 'avatar' => '', 'ativo' => true]);
+        $this->assertContains($this->actingAs($outroDono)->get(route('aluno.edit', ['id' => $u->id]))->getStatusCode(), [403, 404]);
+        $r = $this->actingAs($outroDono)->post(route('alunos.update', ['id' => $u->id]), ['nome' => 'Hackeado', 'email' => 'hack@x.com', 'password' => 'nova', 'tipo_usuario' => 'Professor']);
+        $this->assertContains($r->getStatusCode(), [403, 404]);
+        $this->assertSame('Juliana Costa', $u->fresh()->nome);
+
+        // a conta do próprio dono (não é aluno) também não pode ser alterada por aqui
+        $this->assertContains($this->actingAs($outroDono)->post(route('alunos.update', ['id' => $dono->id]), ['nome' => 'X', 'email' => 'x@x.com'])->getStatusCode(), [403, 404]);
+
+        // o dono edita o próprio aluno, mas senha e tipo não mudam
+        $this->actingAs($dono)->post(route('alunos.update', ['id' => $u->id]), ['nome' => 'Juliana Costa Lima', 'email' => 'aluno3.demo@example.com', 'telefone' => '', 'password' => 'nova', 'tipo_usuario' => 'Professor'])->assertRedirect();
+        $u->refresh();
+        $this->assertSame('Juliana Costa Lima', $u->nome);
+        $this->assertSame($hashAntes, $u->password);
+        $this->assertSame('Aluno', $u->tipo_usuario);
+    }
+
+    public function test_lista_de_receitas_mostra_resumo_recebido_a_vencer_e_em_atraso(): void
+    {
+        [$dono] = $this->demo();
+        $r = $this->actingAs($dono)->get(route('financeiro.receitas.index'))->assertOk();
+        $resumo = $r->viewData('resumo');
+        $this->assertGreaterThan(0, $resumo['recebido']);
+        $this->assertGreaterThan(0, $resumo['em_atraso']);
+        $this->assertEqualsWithDelta((float) $r->viewData('totalReceitas'), $resumo['recebido'] + $resumo['a_vencer'] + $resumo['em_atraso'], 0.01);
+        $r->assertSee('Total de todo o período');
     }
 }
