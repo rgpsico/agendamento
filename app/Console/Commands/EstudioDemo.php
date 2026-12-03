@@ -71,11 +71,16 @@ class EstudioDemo extends Command
 
     /** [descrição, valor, dia do vencimento] */
     private const DESPESAS = [
-        ['Aluguel da unidade Centro', 1500, 5], ['Aluguel da unidade Barra', 1600, 5], ['Repasse das professoras', 1800, 5],
-        ['Energia elétrica', 320, 10], ['Internet e telefone', 130, 12], ['Manutenção dos aparelhos', 200, 20],
+        ['Aluguel da unidade Centro', 3200, 5], ['Aluguel da unidade Barra', 3600, 5], ['Repasse das professoras', 9800, 5],
+        ['Energia elétrica', 680, 10], ['Internet e telefone', 160, 12], ['Manutenção dos aparelhos', 450, 20],
     ];
 
-    /** [hora, unidade, professora (índice), alunos] — repetido de segunda a sexta; sábado só até 10h. */
+    private const ALUNOS_TOTAL = 70;
+
+    private const SOBRENOMES = ['Souza', 'Oliveira', 'Santos', 'Lima', 'Carvalho', 'Almeida', 'Rodrigues', 'Fernandes', 'Gomes', 'Martins',
+        'Araújo', 'Barros', 'Cavalcanti', 'Farias', 'Machado', 'Nogueira', 'Queiroz', 'Rezende', 'Siqueira', 'Torres'];
+
+    /** [hora, unidade, professora (índice), vagas usadas] — turmas de segunda a sexta; sábado só até 10h. */
     private const GRADE = [
         ['07:00', 'Centro', 0, 3], ['08:00', 'Centro', 0, 4], ['08:00', 'Centro', 1, 2], ['08:00', 'Barra', 2, 3],
         ['09:00', 'Centro', 1, 3], ['09:00', 'Barra', 3, 2], ['10:00', 'Barra', 2, 1], ['12:00', 'Centro', 0, 2],
@@ -175,21 +180,70 @@ class EstudioDemo extends Command
             }
             Disponibilidade::create(['id_professor' => $profDono->id, 'id_servico' => $servicos[0]->id, 'id_dia' => 6, 'hora_inicio' => '08:00', 'hora_fim' => '12:00']);
 
-            // Alunos fictícios, ligados ao dono e à Ana (aparecem em Clientes e na agenda)
+            // Alunos fictícios: os 24 nomes base + combinações até ALUNOS_TOTAL. Plano de cada um pela posição:
+            // 1 em cada 6 faz solo 2x; dos outros, 1 em cada 4 faz aparelho 3x; o resto, aparelho 2x (sobra folga nas turmas).
+            $planoDo = fn (int $i) => $i % 6 === 5 ? 2 : ($i % 4 === 1 ? 1 : 0);
             $alunos = [];
-            foreach (self::ALUNOS as $i => $nome) {
+            foreach ($this->nomesDosAlunos() as $i => $nome) {
                 $usuario = $this->usuario($nome, 'aluno' . ($i + 1) . '.demo@example.com', 'Aluno');
                 $alunos[$i] = Alunos::firstOrCreate(['usuario_id' => $usuario->id]);
             }
             $idsAlunos = array_map(fn ($a) => $a->id, $alunos);
-            AlunoProfessor::whereIn('professor_id', $idsProf)->whereNotIn('aluno_id', $idsAlunos)->delete();
-            foreach ($alunos as $a) {
-                foreach ([$profDono->id, $professoras[0]->id] as $pid) {
+            AlunoProfessor::whereIn('professor_id', $idsProf)->delete(); // religa abaixo conforme a turma de cada um
+
+            // Horário fixo de cada aluno na semana: N dias (do plano), sempre a mesma turma (horário + professora),
+            // solo com a Duda e aparelho com as outras, sem passar de 4 por turma. Seg=0 ... Sáb=5.
+            $vagas = [];
+            foreach (range(0, 5) as $d) {
+                foreach (self::GRADE as $g => [$hora, , , $qtd]) {
+                    if ($d === 5 && $hora > '10:00') {
+                        continue;
+                    }
+                    $vagas[$d][$g] = $qtd;
+                }
+            }
+            $padroes = [2 => [[0, 2], [1, 3], [2, 4], [0, 3], [1, 4], [3, 5], [0, 4], [2, 5], [1, 5]], 3 => [[0, 2, 4], [1, 3, 5], [0, 2, 5], [1, 3, 4], [0, 3, 5]]];
+            $agenda = [];
+            foreach ($alunos as $i => $a) {
+                $porSemana = self::PLANOS[$planoDo($i)][3];
+                $solo = $planoDo($i) === 2;
+                $turmas = array_values(array_filter(array_keys(self::GRADE), fn ($g) => (self::GRADE[$g][2] === 3) === $solo));
+                $turmas = array_merge(array_slice($turmas, $i % count($turmas)), array_slice($turmas, 0, $i % count($turmas))); // espalha
+                $escolha = null;
+                $lista = $padroes[$porSemana];
+                $lista = array_merge(array_slice($lista, $i % count($lista)), array_slice($lista, 0, $i % count($lista))); // espalha pelos dias (sábado incluso)
+                foreach ($turmas as $g) {
+                    foreach ($lista as $dias) {
+                        if (collect($dias)->every(fn ($d) => ($vagas[$d][$g] ?? 0) > 0)) {
+                            $escolha = array_map(fn ($d) => [$d, $g], $dias);
+                            break 2;
+                        }
+                    }
+                }
+                if (! $escolha) { // sem uma turma com vaga nos mesmos dias: qualquer turma do tipo, em dias diferentes
+                    $escolha = [];
+                    foreach (range(0, 5) as $d) {
+                        foreach ($turmas as $g) {
+                            if (count($escolha) < $porSemana && ($vagas[$d][$g] ?? 0) > 0) {
+                                $escolha[] = [$d, $g];
+                                break;
+                            }
+                        }
+                    }
+                }
+                foreach ($escolha as [$d, $g]) {
+                    $vagas[$d][$g]--;
+                }
+                $agenda[$i] = $escolha;
+
+                // ligado ao dono (aparece em Clientes) e às professoras com quem faz aula
+                $pids = array_unique(array_merge([$profDono->id], array_map(fn ($x) => $professoras[self::GRADE[$x[1]][2]]->id, $escolha)));
+                foreach ($pids as $pid) {
                     AlunoProfessor::firstOrCreate(['aluno_id' => $a->id, 'professor_id' => $pid]);
                 }
             }
 
-            // Planos e mensalidades: cada aluno num plano; mês passado pago, este mês com alguns em atraso
+            // Planos e mensalidades: cada aluno no seu plano; mês passado pago, este mês com 3 em atraso
             $planos = [];
             foreach (self::PLANOS as [$nome, $descricao, $valor, $porSemana]) {
                 $pl = PlanoAluno::firstOrNew(['empresa_id' => $empresa->id, 'nome' => $nome]);
@@ -205,20 +259,22 @@ class EstudioDemo extends Command
             Despesas::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
             $metodos = ['PIX', 'PIX', 'CARTAO', 'PIX', 'BOLETO', 'DINHEIRO'];
             foreach ($alunos as $i => $a) {
-                $plano = $planos[$i % 3 === 2 ? 2 : ($i % 4 === 1 ? 1 : 0)];
-                $usuarioId = $a->usuario_id;
+                $plano = $planos[$planoDo($i)];
                 DB::table('aluno_planos')->insert(['aluno_id' => $a->id, 'plano_id' => $plano->id, 'data_inicio' => $hoje->copy()->subMonths(3)->startOfMonth()->toDateString(),
                     'data_fim' => null, 'status' => 'ativo', 'valor_pago' => $plano->valor, 'forma_pagamento' => strtolower($metodos[$i % count($metodos)]), 'created_at' => now(), 'updated_at' => now()]);
 
                 foreach ([1, 0] as $mesesAtras) {
-                    $vencimento = $hoje->copy()->subMonthsNoOverflow($mesesAtras)->startOfMonth()->addDays(($i % 3) * 5 + 4); // dia 5, 10 ou 15
-                    $emAtraso = $mesesAtras === 0 && in_array($i, [3, 10, 17], true) && $vencimento->lt($hoje);
+                    // vence entre o dia 1 e o dia 10; paga até 2 dias antes (nunca antes do dia 1, para contar no mês certo)
+                    $inicioMes = $hoje->copy()->startOfMonth()->subMonthsNoOverflow($mesesAtras);
+                    $vencimento = $inicioMes->copy()->addDays($i % 10);
+                    $emAtraso = $mesesAtras === 0 && in_array($i, [10, 30, 50], true) && $vencimento->lt($hoje);
                     $pago = $mesesAtras === 1 || (! $emAtraso && $vencimento->lte($hoje));
+                    $recebimento = $vencimento->copy()->subDays($i % 3)->max($inicioMes);
                     (new Receita())->forceFill([
-                        'empresa_id' => $empresa->id, 'usuario_id' => $usuarioId, 'categoria_id' => $categoria->id,
+                        'empresa_id' => $empresa->id, 'usuario_id' => $a->usuario_id, 'categoria_id' => $categoria->id,
                         'descricao' => 'Mensalidade ' . $plano->nome . ' — ' . $vencimento->locale('pt_BR')->isoFormat('MMMM/YYYY'),
                         'valor' => $plano->valor, 'status' => $pago ? 'RECEBIDA' : 'PENDENTE', 'metodo_pagamento' => $metodos[$i % count($metodos)],
-                        'data_vencimento' => $vencimento->toDateString(), 'data_recebimento' => $pago ? $vencimento->copy()->subDays($i % 3)->toDateString() : null,
+                        'data_vencimento' => $vencimento->toDateString(), 'data_recebimento' => $pago ? $recebimento->toDateString() : null,
                     ])->save();
                 }
             }
@@ -236,28 +292,22 @@ class EstudioDemo extends Command
                 }
             }
 
-            // Aulas: desta segunda até o sábado da semana que vem
-            $dia = Carbon::now('America/Sao_Paulo')->startOfWeek(Carbon::MONDAY);
-            $fim = $dia->copy()->addWeek()->addDays(5);
-            for ($n = 0; $dia->lte($fim); $dia->addDay(), $n++) {
-                if ($dia->isSunday()) {
-                    continue;
-                }
-                $k = $n * 5;
-                foreach (self::GRADE as [$hora, $unidade, $pi, $qtd]) {
-                    if ($dia->isSaturday() && $hora > '10:00') {
-                        continue;
-                    }
-                    // a Duda (Barra) dá aula de solo; as outras, de aparelho
-                    $servico = $pi === 3 ? $servicos[1] : $servicos[0];
-                    $passada = $dia->lt($hoje);
-                    for ($j = 0; $j < $qtd; $j++) {
-                        $cancelada = $passada && ($k % 23 === 7);
+            // Aulas desta semana e da próxima, seguindo o horário fixo de cada aluno
+            $segunda = Carbon::now('America/Sao_Paulo')->startOfWeek(Carbon::MONDAY)->startOfDay();
+            foreach ([0, 1] as $semana) {
+                foreach ($agenda as $i => $aulas) {
+                    $plano = $planos[$planoDo($i)];
+                    foreach ($aulas as [$d, $g]) {
+                        [$hora, $unidade, $pi] = self::GRADE[$g];
+                        $dia = $segunda->copy()->addDays($semana * 7 + $d);
+                        $passada = $dia->lt($hoje);
+                        $cancelada = $passada && (($i * 3 + $d + $semana) % 17 === 4);
                         (new Agendamento())->forceFill([
-                            'aluno_id' => $alunos[$k++ % count($alunos)]->id, 'professor_id' => $professoras[$pi]->id,
-                            'unidade_id' => $unidades[$unidade]->id, 'modalidade_id' => $modalidade->id, 'servico_id' => $servico->id,
+                            'aluno_id' => $alunos[$i]->id, 'professor_id' => $professoras[$pi]->id,
+                            'unidade_id' => $unidades[$unidade]->id, 'modalidade_id' => $modalidade->id,
+                            'servico_id' => ($pi === 3 ? $servicos[1] : $servicos[0])->id, // a Duda dá aula de solo; as outras, de aparelho
                             'data_da_aula' => $dia->toDateString(), 'horario' => "$hora:00",
-                            'valor_aula' => $pi === 3 ? 27.5 : 40, // mensalidade dividida pelas aulas do mês
+                            'valor_aula' => round($plano->valor / ($plano->aulas_semana * 4), 2), // mensalidade dividida pelas aulas do mês
                             'status' => $passada ? ($cancelada ? 'cancelada' : 'realizada') : 'Espera',
                         ])->save();
                     }
@@ -279,6 +329,21 @@ class EstudioDemo extends Command
         $this->info('Estúdio de demonstração pronto: ' . $email . ($senha ? ' (senha atualizada)' : ''));
 
         return self::SUCCESS;
+    }
+
+    /** @return string[] os 24 nomes base e, depois, primeiro nome + sobrenome até ALUNOS_TOTAL (sem repetir) */
+    private function nomesDosAlunos(): array
+    {
+        $nomes = self::ALUNOS;
+        $primeiros = array_map(fn ($n) => strtok($n, ' '), self::ALUNOS);
+        for ($k = 0; count($nomes) < self::ALUNOS_TOTAL; $k++) {
+            $nome = $primeiros[$k % count($primeiros)] . ' ' . self::SOBRENOMES[($k * 7) % count(self::SOBRENOMES)];
+            if (! in_array($nome, $nomes, true)) {
+                $nomes[] = $nome;
+            }
+        }
+
+        return $nomes;
     }
 
     private function usuario(string $nome, string $email, string $tipo): Usuario

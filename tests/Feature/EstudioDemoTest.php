@@ -71,7 +71,7 @@ class EstudioDemoTest extends TestCase
         $this->assertSame($antes, Agendamento::whereIn('professor_id', $profs)->count());
         $this->assertSame(config('demo.empresa'), $empresa->fresh()->nome);
         $this->assertSame(1, Empresa::where('user_id', $this->demo()->id)->count());
-        $this->assertSame(24, Alunos::whereIn('usuario_id', Usuario::where('email', 'like', 'aluno%.demo@example.com')->pluck('id'))->count());
+        $this->assertSame(70, Alunos::whereIn('usuario_id', Usuario::where('email', 'like', 'aluno%.demo@example.com')->pluck('id'))->count());
         $this->assertTrue(Hash::check('demo1234', $this->demo()->password)); // senha não mudou
     }
 
@@ -145,5 +145,30 @@ class EstudioDemoTest extends TestCase
         $resposta = $this->actingAs($dono)->from('/x')->post('/admin/crm/leads/enviar-emails', ['ids' => [999999]]);
         $this->assertFalse(session()->has('demo_aviso'));
         $this->assertNotSame(403, $resposta->getStatusCode());
+    }
+
+    public function test_aulas_de_cada_aluno_batem_com_o_plano_e_nenhuma_turma_passa_de_4(): void
+    {
+        $this->rodar();
+        $empresa = $this->empresaDemo();
+        $profs = Professor::where('empresa_id', $empresa->id)->pluck('id');
+        $proximaSegunda = now()->startOfWeek()->addWeek();
+        $semana = [$proximaSegunda->toDateString(), $proximaSegunda->copy()->addDays(5)->toDateString()];
+
+        $planos = \Illuminate\Support\Facades\DB::table('aluno_planos')->join('planos_alunos', 'planos_alunos.id', '=', 'aluno_planos.plano_id')
+            ->where('planos_alunos.empresa_id', $empresa->id)->get(['aluno_planos.aluno_id', 'planos_alunos.nome', 'planos_alunos.aulas_semana']);
+        $this->assertCount(70, $planos);
+
+        foreach ($planos as $p) {
+            $aulas = Agendamento::with('servico')->where('aluno_id', $p->aluno_id)->whereIn('professor_id', $profs)->whereBetween('data_da_aula', $semana)->get();
+            $this->assertCount((int) $p->aulas_semana, $aulas, "aluno {$p->aluno_id} ({$p->nome})");
+            $esperado = str_starts_with($p->nome, 'Solo') ? 'Pilates solo' : 'Pilates no aparelho';
+            $this->assertTrue($aulas->every(fn ($a) => $a->servico?->titulo === $esperado), "aluno {$p->aluno_id} em serviço errado");
+            $this->assertSame($aulas->count(), $aulas->pluck('data_da_aula')->unique()->count(), 'duas aulas no mesmo dia');
+        }
+
+        $maior = Agendamento::whereIn('professor_id', $profs)->selectRaw('data_da_aula, horario, professor_id, COUNT(*) n')
+            ->groupBy('data_da_aula', 'horario', 'professor_id')->get()->max('n');
+        $this->assertLessThanOrEqual(4, $maior);
     }
 }
