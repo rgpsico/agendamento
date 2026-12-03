@@ -144,6 +144,12 @@ class EstudioDemo extends Command
             }
             $idsProf = array_merge([$profDono->id], array_map(fn ($p) => $p->id, $professoras));
 
+            // Professoras com acesso a Agenda e Clientes (as outras áreas ficam com o dono), como uma equipe de verdade
+            $areas = \Spatie\Permission\Models\Permission::whereIn('name', ['modulo.agenda', 'modulo.clientes'])->where('guard_name', 'web')->get();
+            foreach ($professoras as $p) {
+                $p->usuario?->syncPermissions($areas);
+            }
+
             // Unidades
             $unidades = [];
             foreach (self::UNIDADES as $nome => $endereco) {

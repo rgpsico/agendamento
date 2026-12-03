@@ -707,7 +707,6 @@
         <p>Integrado com as ferramentas que seu estúdio já usa</p>
         <div>
             <span class="logo-item"><i class="fa-brands fa-stripe"></i> Stripe</span>
-            <span class="logo-item"><i class="fa-brands fa-google"></i> Google Calendar</span>
             <span class="logo-item"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span>
             <span class="logo-item"><i class="fa-brands fa-google"></i> Google OAuth</span>
             <span class="logo-item"><i class="fa-solid fa-barcode"></i> Asaas / Boleto</span>
@@ -1030,7 +1029,6 @@
                     <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Geração de conteúdo IA</div>
                     <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Multi-unidades</div>
                     <div class="price-feature"><i class="fa-solid fa-check text-success"></i> API & Webhooks</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Sincronização Google Calendar</div>
                     <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Suporte prioritário</div>
                     <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ rawurlencode('Olá! Tenho interesse no plano Enterprise do PilatesGestão.') }}" target="_blank" rel="noopener" class="btn-price-outline">Falar com vendas</a>
                 </div>
