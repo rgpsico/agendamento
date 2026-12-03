@@ -6,12 +6,16 @@ use App\Models\Agendamento;
 use App\Models\AlunoProfessor;
 use App\Models\Alunos;
 use App\Models\Bot;
+use App\Models\DespesaCategoria;
+use App\Models\Despesas;
 use App\Models\Disponibilidade;
 use App\Models\Empresa;
 use App\Models\EmpresaEndereco;
 use App\Models\FinanceiroCategoria;
 use App\Models\Modalidade;
+use App\Models\PlanoAluno;
 use App\Models\Professor;
+use App\Models\Receita;
 use App\Models\Servicos;
 use App\Models\Unidade;
 use App\Models\Usuario;
@@ -56,6 +60,19 @@ class EstudioDemo extends Command
         'Camila Ribeiro', 'Roberta Nunes', 'Sérgio Barbosa', 'Tatiana Melo', 'Bruno Cardoso', 'Aline Teixeira',
         'Gustavo Freitas', 'Renata Moraes', 'Helena Castro', 'Vitor Araújo', 'Mariana Pinto', 'Eduardo Lopes',
         'Patrícia Ramos', 'Cláudia Monteiro', 'Rafael Duarte', 'Isabela Correia', 'Thiago Batista', 'Débora Vieira',
+    ];
+
+    /** [nome, descrição, valor, aulas por semana, serviço (índice em SERVICOS)] */
+    private const PLANOS = [
+        ['Aparelho 2x por semana', 'Pilates no aparelho, 2 aulas por semana.', 320, 2, 0],
+        ['Aparelho 3x por semana', 'Pilates no aparelho, 3 aulas por semana.', 420, 3, 0],
+        ['Solo 2x por semana', 'Pilates solo, 2 aulas por semana.', 220, 2, 1],
+    ];
+
+    /** [descrição, valor, dia do vencimento] */
+    private const DESPESAS = [
+        ['Aluguel da unidade Centro', 1500, 5], ['Aluguel da unidade Barra', 1600, 5], ['Repasse das professoras', 1800, 5],
+        ['Energia elétrica', 320, 10], ['Internet e telefone', 130, 12], ['Manutenção dos aparelhos', 200, 20],
     ];
 
     /** [hora, unidade, professora (índice), alunos] — repetido de segunda a sexta; sábado só até 10h. */
@@ -135,7 +152,7 @@ class EstudioDemo extends Command
             }
 
             // Serviços (os criados pelos leads saem)
-            $categoria = FinanceiroCategoria::firstOrCreate(['nome' => 'Aulas', 'tipo' => 'receita'], ['descricao' => 'Aulas']);
+            $categoria = FinanceiroCategoria::firstOrCreate(['empresa_id' => $empresa->id, 'nome' => 'Mensalidades', 'tipo' => 'receita'], ['descricao' => 'Mensalidades dos alunos']);
             $servicos = [];
             foreach (self::SERVICOS as [$titulo, $descricao, $preco, $minutos]) {
                 $s = Servicos::firstOrNew(['empresa_id' => $empresa->id, 'titulo' => $titulo]);
@@ -172,6 +189,53 @@ class EstudioDemo extends Command
                 }
             }
 
+            // Planos e mensalidades: cada aluno num plano; mês passado pago, este mês com alguns em atraso
+            $planos = [];
+            foreach (self::PLANOS as [$nome, $descricao, $valor, $porSemana]) {
+                $pl = PlanoAluno::firstOrNew(['empresa_id' => $empresa->id, 'nome' => $nome]);
+                $pl->forceFill(['descricao' => $descricao, 'valor' => $valor, 'duracao_dias' => 30, 'periodicidade' => 'mensal', 'tipo' => 'livre',
+                    'aulas_semana' => $porSemana, 'dias_semana' => null, 'horario' => null])->save();
+                $planos[] = $pl;
+            }
+            PlanoAluno::where('empresa_id', $empresa->id)->whereNotIn('id', array_map(fn ($p) => $p->id, $planos))->delete();
+            DB::table('aluno_planos')->whereIn('aluno_id', $idsAlunos)->delete();
+
+            $hoje = Carbon::now('America/Sao_Paulo')->startOfDay();
+            Receita::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            Despesas::withoutGlobalScopes()->where('empresa_id', $empresa->id)->delete();
+            $metodos = ['PIX', 'PIX', 'CARTAO', 'PIX', 'BOLETO', 'DINHEIRO'];
+            foreach ($alunos as $i => $a) {
+                $plano = $planos[$i % 3 === 2 ? 2 : ($i % 4 === 1 ? 1 : 0)];
+                $usuarioId = $a->usuario_id;
+                DB::table('aluno_planos')->insert(['aluno_id' => $a->id, 'plano_id' => $plano->id, 'data_inicio' => $hoje->copy()->subMonths(3)->startOfMonth()->toDateString(),
+                    'data_fim' => null, 'status' => 'ativo', 'valor_pago' => $plano->valor, 'forma_pagamento' => strtolower($metodos[$i % count($metodos)]), 'created_at' => now(), 'updated_at' => now()]);
+
+                foreach ([1, 0] as $mesesAtras) {
+                    $vencimento = $hoje->copy()->subMonthsNoOverflow($mesesAtras)->startOfMonth()->addDays(($i % 3) * 5 + 4); // dia 5, 10 ou 15
+                    $emAtraso = $mesesAtras === 0 && in_array($i, [3, 10, 17], true) && $vencimento->lt($hoje);
+                    $pago = $mesesAtras === 1 || (! $emAtraso && $vencimento->lte($hoje));
+                    (new Receita())->forceFill([
+                        'empresa_id' => $empresa->id, 'usuario_id' => $usuarioId, 'categoria_id' => $categoria->id,
+                        'descricao' => 'Mensalidade ' . $plano->nome . ' — ' . $vencimento->locale('pt_BR')->isoFormat('MMMM/YYYY'),
+                        'valor' => $plano->valor, 'status' => $pago ? 'RECEBIDA' : 'PENDENTE', 'metodo_pagamento' => $metodos[$i % count($metodos)],
+                        'data_vencimento' => $vencimento->toDateString(), 'data_recebimento' => $pago ? $vencimento->copy()->subDays($i % 3)->toDateString() : null,
+                    ])->save();
+                }
+            }
+
+            $catDespesa = DespesaCategoria::firstOrCreate(['empresa_id' => $empresa->id, 'nome' => 'Custos do estúdio'], ['descricao' => 'Aluguel, salários e contas']);
+            foreach ([1, 0] as $mesesAtras) {
+                foreach (self::DESPESAS as [$descricao, $valor, $diaVenc]) {
+                    $vencimento = $hoje->copy()->subMonthsNoOverflow($mesesAtras)->startOfMonth()->addDays($diaVenc - 1);
+                    $paga = $vencimento->lte($hoje);
+                    (new Despesas())->forceFill([
+                        'empresa_id' => $empresa->id, 'usuario_id' => $dono->id, 'categoria_id' => $catDespesa->id, 'descricao' => $descricao,
+                        'valor' => $valor, 'status' => $paga ? 'PAID' : 'PENDING', 'data_vencimento' => $vencimento->toDateString(),
+                        'data_pagamento' => $paga ? $vencimento->toDateString() : null,
+                    ])->save();
+                }
+            }
+
             // Aulas: desta segunda até o sábado da semana que vem
             $dia = Carbon::now('America/Sao_Paulo')->startOfWeek(Carbon::MONDAY);
             $fim = $dia->copy()->addWeek()->addDays(5);
@@ -184,11 +248,17 @@ class EstudioDemo extends Command
                     if ($dia->isSaturday() && $hora > '10:00') {
                         continue;
                     }
+                    // a Duda (Barra) dá aula de solo; as outras, de aparelho
+                    $servico = $pi === 3 ? $servicos[1] : $servicos[0];
+                    $passada = $dia->lt($hoje);
                     for ($j = 0; $j < $qtd; $j++) {
+                        $cancelada = $passada && ($k % 23 === 7);
                         (new Agendamento())->forceFill([
                             'aluno_id' => $alunos[$k++ % count($alunos)]->id, 'professor_id' => $professoras[$pi]->id,
-                            'unidade_id' => $unidades[$unidade]->id, 'modalidade_id' => $modalidade->id, 'servico_id' => $servicos[0]->id,
-                            'data_da_aula' => $dia->toDateString(), 'horario' => "$hora:00", 'valor_aula' => 0,
+                            'unidade_id' => $unidades[$unidade]->id, 'modalidade_id' => $modalidade->id, 'servico_id' => $servico->id,
+                            'data_da_aula' => $dia->toDateString(), 'horario' => "$hora:00",
+                            'valor_aula' => $pi === 3 ? 27.5 : 40, // mensalidade dividida pelas aulas do mês
+                            'status' => $passada ? ($cancelada ? 'cancelada' : 'realizada') : 'Espera',
                         ])->save();
                     }
                 }
