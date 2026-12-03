@@ -577,6 +577,26 @@
             .btn-cta-wpp { margin-left: 0; margin-top: 0.75rem; }
             .wpp-float { width: 54px; height: 54px; font-size: 1.6rem; bottom: 18px; right: 18px; }
         }
+        /* Celular: o espaço entre colunas do g-5 (3rem) era maior que a margem da tela e a página vazava para o lado */
+        @media (max-width: 576px) {
+            .row.g-5 { --bs-gutter-x: 1.5rem; }
+        }
+        /* Celular: logo e botões do topo menores, para "Começar grátis" não sair da tela */
+        .btn-nav-login, .btn-nav-cta { white-space: nowrap; }
+        @media (max-width: 480px) {
+            .navbar-custom { padding: 0.7rem 0; }
+            .navbar-custom .container { gap: 0.5rem; }
+            .navbar-custom .fa-calendar-check { display: none; }
+            .navbar-brand-text { font-size: 1.1rem; }
+            .btn-nav-login, .btn-nav-cta { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+        }
+        @media (max-width: 360px) {
+            .navbar-brand-text { font-size: 1rem; }
+            .btn-nav-login, .btn-nav-cta { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        }
+        @media (max-width: 340px) {
+            .cta-extra { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -601,7 +621,7 @@
             <i class="fa-solid fa-calendar-check" style="color: var(--primary); font-size: 1.4rem;"></i>
             <span class="navbar-brand-text">PilatesGestão</span>
         </div>
-        <div class="d-none d-md-flex align-items-center gap-4">
+        <div class="d-none d-xl-flex align-items-center gap-4">
             <a href="{{ route('recursos') }}" class="nav-link-custom">Veja funcionando</a>
             <a href="#funcionalidades" class="nav-link-custom">Funcionalidades</a>
             <a href="#modulos" class="nav-link-custom">Módulos</a>
@@ -610,7 +630,7 @@
         </div>
         <div class="d-flex align-items-center gap-2">
             <a href="{{ route('home.login') }}" class="btn-nav-login text-decoration-none">Entrar</a>
-            <a href="{{ route('home.registerAluno') }}" class="btn-nav-cta text-decoration-none">Começar grátis</a>
+            <a href="{{ route('home.registerAluno') }}" class="btn-nav-cta text-decoration-none">Começar<span class="cta-extra"> grátis</span></a>
         </div>
     </div>
 </nav>
