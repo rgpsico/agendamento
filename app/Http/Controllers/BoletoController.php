@@ -169,8 +169,14 @@ class BoletoController extends Controller
 
     public function gerarBoleto(Request $request)
     {
-        $clientes = Empresa::with('user')->where('status', 'inativo')->get();
-
+        // Boleto da mensalidade do sistema: sempre para o cliente Asaas de quem está logado e com o valor
+        // do sistema. Cliente e valor nunca vêm do navegador (antes dava para gerar boleto de qualquer
+        // valor para qualquer cliente da conta Asaas da plataforma).
+        $customerId = $request->user()?->professor?->asaas_customer_id;
+        $valor = (float) env('VALOR_SISTEMA', 0);
+        if (! $customerId || $valor <= 0) {
+            return response()->json(['status' => 'error', 'message' => 'Cadastro de cobrança incompleto. Fale com o suporte.'], 422);
+        }
 
         $url = $this->baseUri . "/v3/payments";
 
@@ -183,9 +189,9 @@ class BoletoController extends Controller
 
         $body = [
             'billingType' => 'BOLETO',
-            'customer' => $request->customer_id,
-            'value' => $request->value,
-            'dueDate' => $request->dueDate,
+            'customer' => $customerId,
+            'value' => $valor,
+            'dueDate' => now()->toDateString(),
         ];
 
         $response = Http::withHeaders($headers)->post($url, $body);

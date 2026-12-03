@@ -58,17 +58,20 @@ use App\Http\Controllers\Api\PushTestController;
 
 
 
-Route::post('pagamento/presencial', [PagamentoController::class, 'criarPagamentoPresencial'])->name('empresa.pagamento.prensencial');
-Route::post('pagamento/presencial-api', [PagamentoController::class, 'criarPagamentoPresencialApi'])
-    ->name('empresa.pagamento.presencial.api');
+// Cobranças pela conta Asaas da plataforma: antes abriam sem login. O boleto da mensalidade exige login
+// (e usa o cliente de quem está logado); as demais não têm tela que use e ficam só para o administrador.
+Route::middleware('painel')->group(function () {
+    Route::post('empresa/gerar-boleto', [BoletoController::class, 'gerarBoleto'])->name('boleto.asaas');
 
-
-
-Route::post('empresa/gerar-boleto', [BoletoController::class, 'gerarBoleto'])->name('boleto.asaas');
-Route::get('empresa/userexisterasaas/{customerId}', [BoletoController::class, 'customerExistsInAsaas'])->name('asaas.user.existirs');
-Route::get('empresa/baixarboletoasaas/{boletoId}', [BoletoController::class, 'downloadBoleto'])->name('asaas.user.downloadBoleto');
-
-Route::post('enviar-boleto', [BoletoController::class, 'sendBoletoToClient'])->name('asaas.user.sendBoletoToClient');
+    Route::middleware('dono:master')->group(function () {
+        Route::post('pagamento/presencial', [PagamentoController::class, 'criarPagamentoPresencial'])->name('empresa.pagamento.prensencial');
+        Route::post('pagamento/presencial-api', [PagamentoController::class, 'criarPagamentoPresencialApi'])
+            ->name('empresa.pagamento.presencial.api');
+        Route::get('empresa/userexisterasaas/{customerId}', [BoletoController::class, 'customerExistsInAsaas'])->name('asaas.user.existirs');
+        Route::get('empresa/baixarboletoasaas/{boletoId}', [BoletoController::class, 'downloadBoleto'])->name('asaas.user.downloadBoleto');
+        Route::post('enviar-boleto', [BoletoController::class, 'sendBoletoToClient'])->name('asaas.user.sendBoletoToClient');
+    });
+});
 
 
 
