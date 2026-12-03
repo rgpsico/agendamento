@@ -67,7 +67,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">Nenhum TokenU encontrado.</td>
+                                    <td colspan="6" class="text-center">Nenhum consumo de tokens no período.</td>
                                 </tr>
                             @endforelse
                         </tbody>

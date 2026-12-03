@@ -1,9 +1,7 @@
-@extends('layouts.admin')
-
-@section('title', 'Redes Sociais')
-
-@section('content')
-<div class="container-fluid py-4">
+{{-- antes usava layouts.admin, que abre sem o menu lateral e a barra do painel --}}
+<x-admin.layout title="Redes Sociais">
+<div class="page-wrapper">
+<div class="content container-fluid py-4">
 
     <div class="d-flex align-items-center gap-3 mb-4">
         <div>
@@ -169,4 +167,5 @@
     </div>
 
 </div>
-@endsection
+</div>
+</x-admin.layout>

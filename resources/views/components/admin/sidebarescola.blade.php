@@ -197,9 +197,9 @@
                                 <span class="menu-arrow"></span>
                             </a>
                             <ul>
-                                <li><a href="{{ route('empresa.disponibilidade') }}">Únicos</a></li>
-                                <li><a href="{{ route('empresa.disponibilidadePersonalizada') }}">Personalizado</a></li>
-                                <li><a href="{{ route('empresa.horarios.auto') }}">Automaticos</a></li>
+                                {{-- "Únicos" removido: gravava no serviço nº 1 fixo; os horários são por serviço (Personalizado) --}}
+                                <li><a href="{{ route('empresa.disponibilidadePersonalizada') }}">Por serviço</a></li>
+                                <li><a href="{{ route('empresa.horarios.auto') }}">Automáticos</a></li>
                             </ul>
                         </li>
 
@@ -245,8 +245,8 @@
                                 <li><a href="{{ route('crm.pipeline.index') }}">Pipeline</a></li>
                                 <li><a href="{{ route('crm.leads.index') }}">Leads</a></li>
                                 <li><a href="{{ route('crm.campanhas.index') }}">Campanhas</a></li>
-                                <li><a href="{{ route('crm.formularios.index') }}">Formularios</a></li>
-                                <li><a href="{{ route('crm.relatorios.index') }}">Relatorios</a></li>
+                                <li><a href="{{ route('crm.formularios.index') }}">Formulários</a></li>
+                                <li><a href="{{ route('crm.relatorios.index') }}">Relatórios</a></li>
                                 @masterUser
                                     <li><a href="{{ route('admin.leads.index') }}">Listar Leads</a></li>
                                 @endmasterUser
@@ -320,9 +320,8 @@
                             <ul>
                                 <li><a href="{{ route('integracao.assas.escola') }}">Asaas</a></li>
                                 <li><a href="{{ route('integracao.assas.pix') }}">PIX</a></li>
-                                <li><a href="{{ route('integracoes.stripe') }}">Stripe</a></li>
-                                <li><a href="{{ route('integracoes.mercadopago') }}">Mercado Pago</a></li>
-                                <li><a href="{{ route('integracoes.configuracoes') }}">Configurações Gerais</a></li>
+                                <li><a href="{{ route('integracoes.stripe') }}">Stripe <small class="text-muted">(em breve)</small></a></li>
+                                <li><a href="{{ route('integracoes.mercadopago') }}">Mercado Pago <small class="text-muted">(em breve)</small></a></li>
                                 <li><a href="{{ route('integracoes.relatorios') }}">Relatórios de Pagamentos</a></li>
                                 <li>
                                     <a href="{{ route('admin.social.index') }}">

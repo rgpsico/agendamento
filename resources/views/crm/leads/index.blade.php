@@ -82,7 +82,7 @@
                                 <th>Status</th>
                                 <th>Valor</th>
                                 <th>Campanha</th>
-                                <th class="text-end">Acoes</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>

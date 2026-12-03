@@ -136,16 +136,16 @@
                                         <i class="fas fa-chart-line me-2"></i>
                                         Consumo de Tokens
                                     </h5>
-                                    <small class="opacity-75">Últimos 7 dias</small>
+                                    <small class="opacity-75">Últimos {{ $dias ?? 7 }} dias</small>
                                 </div>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                         <i class="fas fa-filter me-1"></i>Filtros
                                     </button>
                                     <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" href="#">7 dias</a></li>
-                                        <li><a class="dropdown-item" href="#">30 dias</a></li>
-                                        <li><a class="dropdown-item" href="#">90 dias</a></li>
+                                        <li><a class="dropdown-item {{ ($dias ?? 7) === 7 ? 'active' : '' }}" href="{{ route('admin.bot.dashboard', ['dias' => 7]) }}">7 dias</a></li>
+                                        <li><a class="dropdown-item {{ ($dias ?? 7) === 30 ? 'active' : '' }}" href="{{ route('admin.bot.dashboard', ['dias' => 30]) }}">30 dias</a></li>
+                                        <li><a class="dropdown-item {{ ($dias ?? 7) === 90 ? 'active' : '' }}" href="{{ route('admin.bot.dashboard', ['dias' => 90]) }}">90 dias</a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -203,7 +203,10 @@
             </div>
 
             <!-- Serviços do Bot -->
-            ```blade
+            <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-tags text-primary me-2"></i>Serviços que o assistente conhece</h5>
+            </div>
 <div class="card-body p-0">
     @if(count($services) > 0)
         <div class="table-responsive">
@@ -292,8 +295,7 @@
         </div>
     @endif
 </div>
-
-
+            </div>
 
         </div>
     </div>

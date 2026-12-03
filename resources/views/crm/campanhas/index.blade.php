@@ -29,7 +29,7 @@
                     <div class="card">
                         <div class="card-body table-responsive">
                             <table class="table table-hover">
-                                <thead><tr><th>Nome</th><th>Canal</th><th>Leads</th><th>CPL</th><th>Conversao</th><th>Status</th></tr></thead>
+                                <thead><tr><th>Nome</th><th>Canal</th><th>Leads</th><th>CPL</th><th>Conversão</th><th>Status</th></tr></thead>
                                 <tbody>
                                     @forelse($campanhas as $campanha)
                                         @php $taxa = $campanha->leads_count > 0 ? round(($campanha->convertidos_count / $campanha->leads_count) * 100, 1) : 0; @endphp

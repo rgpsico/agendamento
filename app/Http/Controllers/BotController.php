@@ -74,18 +74,21 @@ class BotController extends Controller
         // Serviços cadastrados
         $services = Servicos::where('empresa_id', $empresaId)->get();
 
-        // Consumo de tokens nos últimos 7 dias
+        // Consumo de tokens nos últimos 7, 30 ou 90 dias (?dias=); uma consulta só, agrupada por dia
+        $dias = in_array((int) request('dias'), [7, 30, 90], true) ? (int) request('dias') : 7;
+        $porDia = TokenUsage::where('empresa_id', $empresaId)
+            ->whereDate('created_at', '>=', now()->subDays($dias - 1)->toDateString())
+            ->selectRaw('DATE(created_at) as d, SUM(tokens_usados) as t')->groupBy('d')->pluck('t', 'd');
         $labels = [];
         $dataTokens = [];
-        for ($i = 6; $i >= 0; $i--) {
+        for ($i = $dias - 1; $i >= 0; $i--) {
             $day = now()->subDays($i)->toDateString();
             $labels[] = now()->subDays($i)->format('d/m');
-            $dataTokens[] = TokenUsage::where('empresa_id', $empresaId)->whereDate('created_at', $day)->sum('tokens_usados');
+            $dataTokens[] = (int) ($porDia[$day] ?? 0);
         }
 
-
-
         return view('admin.bot.dashboard', compact(
+            'dias',
             'botsAtivos',
             'totalTokens',
             'totalCusto',     // novo: valor total cobrado

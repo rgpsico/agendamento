@@ -20,7 +20,7 @@
                                 <th>Nome</th>
                                 <th>Segmento</th>
                                 <th>Status</th>
-                                <th>Widget</th>
+                                <th>Chat no site</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
@@ -38,7 +38,7 @@
                                 </td>
                                 <td>
                                     @if($bot->widget_ativo)
-                                        <span class="badge bg-success mb-1">Widget ativo</span><br>
+                                        <span class="badge bg-success mb-1">Ligado no site</span><br>
                                         {{-- Input oculto com o snippet --}}
                                         <input type="text" id="snippet-bot-{{ $bot->id }}"
                                             value='<script src="{{ $bot->widgetUrl() }}" defer></script>'
@@ -49,7 +49,7 @@
                                             <i class="fas fa-code me-1"></i> Copiar snippet
                                         </button>
                                     @else
-                                        <span class="badge bg-light text-secondary">Widget inativo</span>
+                                        <span class="badge bg-light text-secondary" title="O assistente funciona no WhatsApp e no teste; o chat flutuante do site está desligado">Desligado no site</span>
                                     @endif
                                 </td>
                                 <td>

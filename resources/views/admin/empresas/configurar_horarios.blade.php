@@ -2,7 +2,7 @@
     <div class="page-wrapper">
         <div class="content container-fluid" style="padding: 5%">
             
-            <x-header.titulo pageTitle="Horários para {{ $servico->nome }}"/>
+            <x-header.titulo pageTitle="Horários para {{ $servico->titulo }}"/>
             <x-alert/>
 
             <form action="{{ route('salvar.horarios', $servico->id) }}" method="POST">

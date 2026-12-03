@@ -32,7 +32,7 @@
                                             <th>Nome</th>
                                             <th>E-mail</th>
                                             <th>Tipo</th>
-                                            <th>Perfis</th>
+                                            <th>Acesso</th>
                                             <th class="text-center">Ações</th>
                                         </tr>
                                     </thead>
@@ -44,10 +44,20 @@
                                                 <td>{{ $usuario->email }}</td>
                                                 <td>{{ $usuario->tipo_usuario ?? '-' }}</td>
                                                 <td>
-                                                    @if($usuario->perfis->isNotEmpty())
+                                                    {{-- Áreas do painel liberadas para a pessoa (os perfis só o administrador da plataforma cria) --}}
+                                                    @php
+                                                        $acessoTotal = \App\Support\Modulos::acessoTotal($usuario);
+                                                        $areas = $acessoTotal ? collect() : collect(\App\Support\Modulos::AREAS)
+                                                            ->filter(fn ($a, $chave) => \App\Support\Modulos::pode($usuario, $chave))->map(fn ($a) => $a[0]);
+                                                    @endphp
+                                                    @if($acessoTotal)
+                                                        <span class="badge bg-primary">Acesso total</span>
+                                                    @elseif($areas->isNotEmpty())
+                                                        <small>{{ $areas->join(', ') }}</small>
+                                                    @elseif($usuario->perfis->isNotEmpty())
                                                         {{ $usuario->perfis->pluck('nome')->implode(', ') }}
                                                     @else
-                                                        -
+                                                        <small class="text-muted">Nenhuma área liberada</small>
                                                     @endif
                                                 </td>
                                                 <td class="text-center">

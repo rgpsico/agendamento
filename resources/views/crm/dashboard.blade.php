@@ -60,7 +60,13 @@
                 <div class="col-lg-5">
                     <div class="card">
                         <div class="card-header"><h5 class="card-title mb-0">Origem dos leads</h5></div>
-                        <div class="card-body"><canvas id="origensChart" height="240"></canvas></div>
+                        <div class="card-body">
+                            @if($origens->sum() > 0)
+                                <canvas id="origensChart" height="240"></canvas>
+                            @else
+                                <div class="text-center text-muted py-5">Nenhum lead ainda. Quando chegarem leads (site, WhatsApp, formulários), a origem de cada um aparece aqui.</div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
@@ -113,7 +119,7 @@
         </div>
     </div>
     <script>
-        new Chart(document.getElementById('origensChart'), {
+        if (document.getElementById('origensChart')) new Chart(document.getElementById('origensChart'), {
             type: 'doughnut',
             data: {
                 labels: {!! json_encode($origens->keys()->values()) !!},

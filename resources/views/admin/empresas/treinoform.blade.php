@@ -131,11 +131,11 @@
                                     </div>
                                     <div class="col-md-4">
                                         <x-text-input name="valor_aula_de" size="30" label="Preço Mínimo aula"
-                                            :value="$model->valor_aula_de ?? ''" placeholder="R$ 0,00" />
+                                            :value="($model->valor_aula_de ?? null) ?: ($faixaPrecos['min'] ?? '')" placeholder="R$ 0,00" />
                                     </div>
                                     <div class="col-md-4">
                                         <x-text-input name="valor_aula_ate" size="30" label="Preço Máximo aula"
-                                            :value="$model->valor_aula_ate ?? ''" placeholder="R$ 0,00" />
+                                            :value="($model->valor_aula_ate ?? null) ?: ($faixaPrecos['max'] ?? '')" placeholder="R$ 0,00" />
                                     </div>
                                 </div>
 
@@ -189,6 +189,9 @@
                                             :value="$model->endereco->endereco ?? ''" id="endereco" />
                                     </div>
 
+                                   {{-- a lista de bairros ainda não está cadastrada no sistema: sem bairros, o campo não aparece --}}
+                                   @if($bairros->isNotEmpty())
+                                   <div class="col-12 mt-2"><label class="form-label fw-semibold" for="bairrosSelect">Bairros atendidos</label></div>
                                    <select name="bairros[]" class="form-select" multiple id="bairrosSelect">
                                     @foreach($bairros as $bairro)
                                         <option value="{{ $bairro->id }}"
@@ -209,6 +212,7 @@
                                         }
                                     });
                                 </script>
+                                   @endif
 
 
                                     {{-- <div class="col-md-3">

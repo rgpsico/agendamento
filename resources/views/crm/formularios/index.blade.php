@@ -2,10 +2,10 @@
     <div class="page-wrapper">
         <div class="content container-fluid">
             <div class="page-header">
-                <h3 class="page-title">Formularios de Campanha</h3>
+                <h3 class="page-title">Formulários de Campanha</h3>
                 <ul class="breadcrumb">
                     <li class="breadcrumb-item">CRM</li>
-                    <li class="breadcrumb-item active">Formularios</li>
+                    <li class="breadcrumb-item active">Formulários</li>
                 </ul>
             </div>
 
@@ -22,7 +22,7 @@
                                 <th>Leads</th>
                                 <th>Link publico</th>
                                 <th>Status</th>
-                                <th class="text-end">Configuracao</th>
+                                <th class="text-end">Configuração</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -57,7 +57,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <div class="col-md-4">
-                                                <label class="form-label">Titulo do formulario</label>
+                                                <label class="form-label">Título do formulário</label>
                                                 <input name="formulario_titulo" class="form-control" value="{{ old('formulario_titulo', $campanha->formulario_titulo) }}" placeholder="{{ $campanha->nome }}">
                                             </div>
                                             <div class="col-md-4">
@@ -71,7 +71,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-12">
-                                                <label class="form-label">Descricao</label>
+                                                <label class="form-label">Descrição</label>
                                                 <textarea name="formulario_descricao" class="form-control" rows="3" placeholder="Explique a oferta da campanha.">{{ old('formulario_descricao', $campanha->formulario_descricao) }}</textarea>
                                             </div>
                                             <div class="col-12 text-end">

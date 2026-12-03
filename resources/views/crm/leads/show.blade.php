@@ -64,7 +64,7 @@
                             </form>
                             <p><strong>E-mail:</strong> {{ $lead->email_enviado_em ? 'Enviado em ' . $lead->email_enviado_em->format('d/m/Y H:i') : 'Pendente' }}</p>
                             <p><strong>Campanha:</strong> {{ $lead->campanha->nome ?? '-' }}</p>
-                            <p><strong>Responsavel:</strong> {{ $lead->responsavel->nome ?? '-' }}</p>
+                            <p><strong>Responsável:</strong> {{ $lead->responsavel->nome ?? '-' }}</p>
                             <p class="mb-0"><strong>Observacoes:</strong><br>{{ $lead->observacoes ?? '-' }}</p>
                         </div>
                     </div>

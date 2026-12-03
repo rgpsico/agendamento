@@ -46,7 +46,7 @@
         </select>
     </div>
     <div class="col-md-6 mb-3">
-        <label class="form-label">Responsavel</label>
+        <label class="form-label">Responsável</label>
         <select name="responsavel_id" class="form-control">
             <option value="">Sem responsavel</option>
             @foreach($responsaveis as $responsavel)

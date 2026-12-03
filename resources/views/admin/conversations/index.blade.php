@@ -35,7 +35,7 @@
                         </div>
                         <div class="stat-content">
                             <h3>{{ $conversas->groupBy('bot_id')->count() }}</h3>
-                            <p>Bots Ativos</p>
+                            <p>Bots com conversas</p>
                         </div>
                     </div>
                 </div>
