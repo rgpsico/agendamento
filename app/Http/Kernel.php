@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\DetectTenant::class,        // detecta tenant pelo domínio
             \App\Http\Middleware\HandleInertiaRequests::class,
             \App\Http\Middleware\VerificaModulo::class,  // funcionário só entra nas áreas liberadas pelo dono
+            \App\Http\Middleware\ContaDemo::class,       // conta de demonstração: sem e-mail, WhatsApp, pagamentos e credenciais
         ],
 
         // Rotas da API de uso interno: login pela sessao do painel (ou token Sanctum) e escrita so via AJAX/JSON
@@ -51,6 +52,7 @@ class Kernel extends HttpKernel
             'auth:web,sanctum',
             \App\Http\Middleware\PainelApiWrites::class,
             \App\Http\Middleware\VerificaModulo::class,
+            \App\Http\Middleware\ContaDemo::class,
         ],
 
         'api' => [

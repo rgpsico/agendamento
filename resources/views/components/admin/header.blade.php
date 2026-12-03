@@ -55,6 +55,7 @@
 
             <x-admin.marca-logo />
             <x-admin.trial-banner />
+            <x-admin.demo-banner />
 
             <a href="javascript:void(0);" id="toggle_btn">
                 <i class="fe fe-text-align-left"></i>

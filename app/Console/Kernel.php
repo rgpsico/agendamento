@@ -22,6 +22,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('artigo:limpar-duplicados')
                  ->dailyAt('02:00')
                  ->appendOutputTo(storage_path('logs/artigo-seo.log'));
+
+        // Estúdio de demonstração dos leads volta ao original todo dia às 4h (config/demo.php)
+        $schedule->command('demo:estudio')
+                 ->dailyAt('04:00')
+                 ->withoutOverlapping()
+                 ->appendOutputTo(storage_path('logs/demo-estudio.log'));
     }
 
     /**
