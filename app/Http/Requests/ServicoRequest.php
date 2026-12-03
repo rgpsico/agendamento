@@ -23,7 +23,7 @@ class ServicoRequest extends FormRequest
     {
 
         return [
-            'empresa_id' => 'required|integer',
+            'empresa_id' => 'nullable|integer', // ignorado: a empresa é sempre a de quem está logado
             'titulo' => 'required|string|max:255',
             'descricao' => 'nullable|string',
             'preco' => 'required|numeric',

@@ -24,10 +24,34 @@ class ServicoController extends Controller
         $this->model = $model;
     }
 
+    /** Empresa de quem está logado (dono ou professora). Sem empresa, não mexe em serviço nenhum. */
+    private function empresaId(): int
+    {
+        $id = Auth::user()->empresa->id ?? null;
+        abort_unless($id, 403, 'Você precisa estar vinculado a uma empresa.');
+
+        return (int) $id;
+    }
+
+    /** Administrador da plataforma: mexe em qualquer empresa (como no resto do painel). */
+    private function ehMaster(): bool
+    {
+        return Auth::user()->isMasterUser();
+    }
+
+    /** Só serviços da própria empresa (o master vê qualquer um); de outra empresa responde 404. */
+    private function meuServico($id): Servicos
+    {
+        if ($this->ehMaster()) {
+            return Servicos::findOrFail($id);
+        }
+
+        return Servicos::where('empresa_id', $this->empresaId())->findOrFail($id);
+    }
+
     public function index()
     {
-        $empresa_id = Auth::user()->empresa->id;
-        $model = $this->model->where('empresa_id', $empresa_id)->get();
+        $model = $this->model->where('empresa_id', $this->empresaId())->get();
 
         return view($this->view . '.index', [
             'pageTitle' => $this->pageTitle,
@@ -54,7 +78,7 @@ class ServicoController extends Controller
 
     public function listarServicos()
     {
-        $servicos = Servicos::all(); // Busca todos os serviços cadastrados
+        $servicos = Servicos::where('empresa_id', $this->empresaId())->get(); // só os da própria empresa
 
         return view('admin.empresas.listar_servicos', [
             'pageTitle' => 'Lista de Serviços',
@@ -64,7 +88,7 @@ class ServicoController extends Controller
 
     public function configurarHorarios($idServico)
     {
-        $servico = Servicos::findOrFail($idServico);
+        $servico = $this->meuServico($idServico);
         $diaDaSemana = DiaDaSemana::all();
         $id_professor = Auth::user()->professor->id;
 
@@ -82,7 +106,10 @@ class ServicoController extends Controller
 
     public function salvarHorarios(Request $request, $idServico)
     {
-        $id_professor = $request->professor_id;
+        $this->meuServico($idServico);
+        // sempre a própria professora logada (o formulário não escolhe de quem são os horários)
+        $id_professor = Auth::user()->professor->id ?? null;
+        abort_unless($id_professor, 403);
 
         // Deletar todas as disponibilidades para evitar duplicações
         Disponibilidade::where('id_professor', $id_professor)
@@ -115,7 +142,7 @@ class ServicoController extends Controller
     public function edit($id)
     {
         $categorias = FinanceiroCategoria::where('tipo', 'receita')->get();
-        $model = $this->model->find($id);
+        $model = $this->meuServico($id);
 
         // Busca o número de vagas na tabela DisponibilidadeServico
         $numero_de_vagas = DisponibilidadeServico::where('servico_id', $id)->value('vagas_totais');
@@ -137,9 +164,8 @@ class ServicoController extends Controller
 
    public function update(ServicoRequest $request, $id)
 {
-    $servicos = Servicos::findOrFail($id);
+    $servicos = $this->meuServico($id); // a empresa do serviço nunca muda pelo formulário
 
-    $servicos->empresa_id = $request->empresa_id;
     $servicos->titulo = $request->titulo;
     $servicos->descricao = $request->descricao;
     $servicos->preco = $request->preco;
@@ -185,7 +211,9 @@ class ServicoController extends Controller
 
     public function destroy($id)
     {
-        $model = $this->model->find($id);
+        $model = $this->ehMaster()
+            ? $this->model->find($id)
+            : $this->model->where('empresa_id', $this->empresaId())->find($id);
         if ($model) {
             $model->delete();
             return redirect()->route($this->route . '.index')->with('success', 'Serviço excluído com sucesso!');
@@ -217,7 +245,8 @@ class ServicoController extends Controller
     }
 
     $servico = new Servicos();
-    $servico->empresa_id = $request->empresa_id;
+    // nunca do formulário (só o master pode cadastrar para outra empresa)
+    $servico->empresa_id = $this->ehMaster() && $request->filled('empresa_id') ? (int) $request->empresa_id : $this->empresaId();
     $servico->titulo = $request->titulo;
     $servico->descricao = $request->descricao;
     $servico->preco = $request->preco;
