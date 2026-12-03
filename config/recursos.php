@@ -33,6 +33,20 @@ return [
             'novo' => true,
         ],
         [
+            'slug' => 'servicos-agendamento',
+            'icone' => 'fa-solid fa-calendar-plus',
+            'titulo' => 'Serviços, horários e agendamento',
+            'resumo' => 'Cadastre as aulas do estúdio, defina os dias e horários de cada uma e agende os alunos em poucos cliques.',
+            'pontos' => [
+                'Serviço com descrição, preço e duração',
+                'Horários por dia da semana, com mais de um horário no mesmo dia',
+                'Agendamento direto na Agenda do dia, escolhendo professora e aluno',
+                'Contador de vagas em cada turma',
+            ],
+            'youtube' => 'AabpaBqmbE8',
+            'capa' => 'img/recursos/servicos-agendamento.jpg',
+        ],
+        [
             'slug' => 'agenda',
             'icone' => 'fa-solid fa-calendar-check',
             'titulo' => 'Agenda de aparelho e solo',
