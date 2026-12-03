@@ -149,6 +149,13 @@ class AsaasController extends Controller
             ], 200);
         }
 
+        // Sem subconta no Asaas não há onde criar a chave: responde sem chamar o Asaas (antes virava erro 500 no log)
+        if (empty($professor->asaas_wallet_id)) {
+            return response()->json([
+                'message' => 'Crie a subconta no Asaas antes de gerar a chave Pix.',
+            ], 422);
+        }
+
         // Criar a chave Pix no Asaas
         $response = Http::withHeaders([
             'Content-Type'  => 'application/json',

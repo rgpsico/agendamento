@@ -77,7 +77,9 @@
                     }
 
                     
-                    @if (Auth::user()->professor->asaas_pix_key == '')
+                    {{-- Só tenta criar a chave Pix quando a professora já tem subconta no Asaas (walletId);
+                         antes tentava a cada abertura do painel, sempre falhava e enchia o log de erros --}}
+                    @if ((Auth::user()->professor->asaas_pix_key ?? '') == '' && filled(Auth::user()->professor->asaas_wallet_id ?? null))
                         criarChavePix();
                     @endif
             })
