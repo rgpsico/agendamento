@@ -128,28 +128,52 @@ class AgendamentoControllerApi extends Controller
     {
         // Dono vê as aulas de toda a equipe; professora, só as dela. Só o período que o calendário está mostrando.
         $professores = \App\Support\AulasVisiveis::professorIds($request->user());
-        $varias = count($professores) > 1;
         $cores = ['#0f766e', '#7c3aed', '#db2777', '#ea580c', '#2563eb', '#65a30d', '#0891b2', '#b45309'];
+        $inicio = $request->filled('start') ? Carbon::parse($request->input('start')) : now()->subMonths(3);
+        $fim = $request->filled('end') ? Carbon::parse($request->input('end')) : now()->addMonths(3);
 
-        $agendamentos = Agendamento::with('aluno.usuario', 'professor.usuario')
+        $agendamentos = \App\Support\VagasHorario::ativos(Agendamento::query())
+            ->with('aluno.usuario', 'professor.usuario')
             ->whereIn('professor_id', $professores ?: [0])
-            ->when($request->filled('start'), fn ($q) => $q->whereDate('data_da_aula', '>=', Carbon::parse($request->input('start'))->toDateString()))
-            ->when($request->filled('end'), fn ($q) => $q->whereDate('data_da_aula', '<=', Carbon::parse($request->input('end'))->toDateString()))
-            ->when(! $request->filled('start') && ! $request->filled('end'), fn ($q) => $q->whereDate('data_da_aula', '>=', now()->subMonths(3)->toDateString()))
+            ->whereDate('data_da_aula', '>=', $inicio->toDateString())
+            ->whereDate('data_da_aula', '<=', $fim->toDateString())
             ->orderBy('data_da_aula')->orderBy('horario')
-            ->limit(3000)
+            ->limit(5000)
             ->get();
+        $dia = fn ($a) => Carbon::parse($a->data_da_aula)->toDateString();
+        $hora = fn ($a) => \App\Support\VagasHorario::hora((string) $a->horario) ?: '00:00';
 
-        $eventos = $agendamentos->map(function ($agendamento) use ($varias, $cores, $professores) {
-            $aluno = $agendamento->aluno->usuario->nome ?? 'Aluno';
-            $professora = $agendamento->professor->usuario->nome ?? '';
-            $cancelada = in_array($agendamento->status, \App\Support\VagasHorario::LIVRAM_VAGA, true);
-            $indice = array_search((int) $agendamento->professor_id, $professores, true);
+        // Mês (período longo): um resumo por dia ("33 alunos · 12 turmas"), que abre a Agenda do dia
+        if ($inicio->diffInDays($fim) > 8) {
+            $eventos = $agendamentos->groupBy($dia)->map(function ($doDia, $data) use ($hora) {
+                $turmas = $doDia->groupBy(fn ($a) => $hora($a) . '|' . $a->professor_id)->count();
+                $n = $doDia->count();
+
+                return [
+                    'title' => $n . ($n === 1 ? ' aluno' : ' alunos') . ' · ' . $turmas . ($turmas === 1 ? ' turma' : ' turmas'),
+                    'start' => $data,
+                    'allDay' => true,
+                    'url' => route('grade.index', ['data' => $data]),
+                    'color' => '#0f766e',
+                ];
+            });
+
+            return response()->json($eventos->values());
+        }
+
+        // Semana e dia: uma entrada por turma (professora + horário), com os alunos
+        $eventos = $agendamentos->groupBy(fn ($a) => $dia($a) . ' ' . $hora($a) . '|' . $a->professor_id)->map(function ($turma) use ($dia, $hora, $cores, $professores) {
+            $a = $turma->first();
+            $inicioAula = Carbon::parse($dia($a) . ' ' . $hora($a));
+            $nomes = $turma->map(fn ($x) => \Illuminate\Support\Str::before($x->aluno->usuario->nome ?? 'Aluno', ' '))->join(', ');
+            $indice = array_search((int) $a->professor_id, $professores, true);
 
             return [
-                'title' => ($varias && $professora ? $professora . ' · ' : '') . $aluno . ($cancelada ? ' (cancelada)' : ''),
-                'start' => Carbon::parse($agendamento->data_da_aula)->format('Y-m-d') . 'T' . substr((string) $agendamento->horario, 0, 8),
-                'color' => $cancelada ? '#9ca3af' : $cores[($indice === false ? 0 : $indice) % count($cores)],
+                'title' => ($a->professor->usuario->nome ?? 'Professora') . ' · ' . $turma->count() . ($turma->count() === 1 ? ' aluno' : ' alunos') . ': ' . $nomes,
+                'start' => $inicioAula->format('Y-m-d\TH:i:s'),
+                'end' => $inicioAula->copy()->addMinutes(50)->format('Y-m-d\TH:i:s'),
+                'url' => route('grade.index', ['data' => $dia($a)]),
+                'color' => $cores[($indice === false ? 0 : $indice) % count($cores)],
             ];
         });
 

@@ -94,6 +94,18 @@
             <!-- Total -->
         
 
+            @isset($resumo)
+            <!-- Resumo do filtro -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <div class="card shadow-sm border-0 flex-fill" style="min-width:180px;border-left:4px solid #16a34a!important"><div class="card-body py-2">
+                    <small class="text-muted d-block">Recebido</small><b class="fs-5">R$ {{ number_format($resumo['recebido'], 2, ',', '.') }}</b></div></div>
+                <div class="card shadow-sm border-0 flex-fill" style="min-width:180px;border-left:4px solid #0284c7!important"><div class="card-body py-2">
+                    <small class="text-muted d-block">A vencer</small><b class="fs-5">R$ {{ number_format($resumo['a_vencer'], 2, ',', '.') }}</b></div></div>
+                <div class="card shadow-sm border-0 flex-fill" style="min-width:180px;border-left:4px solid #dc2626!important"><div class="card-body py-2">
+                    <small class="text-muted d-block">Em atraso</small><b class="fs-5">R$ {{ number_format($resumo['em_atraso'], 2, ',', '.') }}</b></div></div>
+            </div>
+            @endisset
+
             <!-- Tabela de Receitas -->
             <div class="card shadow-sm">
                 <div class="card-body p-2">
@@ -122,8 +134,12 @@
                                         <td>{{ $receita->categoria->nome ?? '-' }}</td>
                                         <td>R$ {{ number_format($receita->valor, 2, ',', '.') }}</td>
                                         <td>
-                                            <span class="badge {{ $receita->status === 'RECEBIDA' ? 'bg-success' : 'bg-warning' }}">
-                                                {{ $receita->status === 'RECEBIDA' ? 'Recebido' : 'Pendente' }}
+                                            @php
+                                                $recebida = $receita->status === 'RECEBIDA';
+                                                $atrasada = ! $recebida && $receita->data_vencimento && \Carbon\Carbon::parse($receita->data_vencimento)->lt(now()->startOfDay());
+                                            @endphp
+                                            <span class="badge {{ $recebida ? 'bg-success' : ($atrasada ? 'bg-danger' : 'bg-info') }}">
+                                                {{ $recebida ? 'Recebido' : ($atrasada ? 'Em atraso' : 'A vencer') }}
                                             </span>
                                         </td>
                                         <td>{{ \App\Models\Receita::METODOS[$receita->metodo] ?? ($receita->metodo ?: '-') }}</td>
@@ -152,8 +168,19 @@
                     <!-- Paginação -->
                     <div class="mt-5 d-flex justify-content-end">
                     <div>
-                        <strong>Total Receitas (filtro aplicado):</strong> 
+                        @php $fmtData = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : null; @endphp
+                        <strong>
+                            @if(request('data_inicio') && request('data_fim'))
+                                Total de {{ $fmtData(request('data_inicio')) }} a {{ $fmtData(request('data_fim')) }}
+                            @else
+                                Total de todo o período
+                            @endif
+                            ({{ $receitas->total() }} {{ $receitas->total() === 1 ? 'receita' : 'receitas' }}):
+                        </strong>
                         R$ {{ number_format($totalReceitas, 2, ',', '.') }}
+                        @unless(request('data_inicio') && request('data_fim'))
+                            <div class="text-muted small">O Dashboard Financeiro mostra só o mês atual. Use o filtro de período para comparar.</div>
+                        @endunless
                     </div>
 
                         {{ $receitas->links() }}

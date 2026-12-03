@@ -76,7 +76,8 @@
         $(document).ready(function() {
             $('#calendar1').fullCalendar({
                 locale: 'pt-br',
-                eventLimit: 4,            // no mês: 4 aulas por dia e "+N" para ver o resto
+                eventLimit: 4,
+                lazyFetching: false,      // mês traz um resumo por dia; semana e dia trazem as turmas: cada visão busca de novo
                 timeFormat: 'H:mm',
                 slotLabelFormat: 'H:mm',
                 header: {

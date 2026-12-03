@@ -52,6 +52,7 @@
 .gd .turma li button:hover{color:var(--gd-full);background:#fef2f2}
 .gd .add{align-self:flex-start;border:1px dashed #cbd5e1;background:none;color:var(--gd-mut);border-radius:8px;padding:3px 10px;font-size:.82rem;cursor:pointer}
 .gd .add:hover{border-color:var(--gd-ac);color:var(--gd-ac)}
+.gd .turma .cheia-txt{display:block;font-size:.74rem;font-weight:700;color:var(--gd-full);margin-top:2px}
 .gd .add.lotado{border-style:solid;border-color:#fecaca;color:var(--gd-full);background:#fef2f2;cursor:default}
 .gd .sv{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:#eef2ff;color:#4338ca}
 .gd .sv.s1{background:#fef3c7;color:#92400e}.gd .sv.s2{background:#fce7f3;color:#9d174d}.gd .sv.s3{background:#e0f2fe;color:#075985}
@@ -183,6 +184,7 @@
                                 <b>{{ $turma['professor']->usuario->nome ?? 'Professora' }}@foreach($selos as $sl)<span class="sv s{{ $sl['cor'] }}">{{ $sl['nome'] }}</span>@endforeach</b>
                                 <span class="vg" title="{{ $cheia ? 'Lotado' : ($turma['capacidade'] - $n) . ' vaga(s) livre(s)' }}">{{ $n }}/{{ $turma['capacidade'] }}</span>
                             </div>
+                            @if($cheia)<span class="cheia-txt">Turma cheia</span>@endif
                             <ul>
                                 @foreach($turma['alunos'] as $ag)
                                     <li>
@@ -210,11 +212,15 @@
                             $lotadas = collect($quadros[$hora][$c['id']] ?? [])->filter(fn ($t) => count($t['alunos']) >= $t['capacidade'])->keys()->map(fn ($id) => (int) $id);
                             $daUnidade = $c['unidade'] ? $c['unidade']->professores->pluck('id')->map(fn ($id) => (int) $id) : collect();
                             $semVaga = $daUnidade->isNotEmpty() && $daUnidade->diff($lotadas)->isEmpty();
+                            // se alguma turma daqui está cheia, o botão diz com quem ainda tem vaga ("+ aluno com Bia")
+                            $comVaga = ($c['unidade'] && $lotadas->isNotEmpty())
+                                ? $c['unidade']->professores->reject(fn ($p) => $lotadas->contains((int) $p->id))->map(fn ($p) => \Illuminate\Support\Str::before($p->usuario->nome ?? '', ' '))->filter()->join(', ', ' ou ')
+                                : '';
                         @endphp
                         @if($semVaga)
                             <span class="add lotado" title="Todas as professoras desta unidade estão com a turma cheia">Lotado</span>
                         @else
-                            <button type="button" class="add" data-hora="{{ substr($hora, 0, 5) }}" data-unidade="{{ $c['id'] }}" data-unome="{{ $c['nome'] }}" data-lotadas="{{ $lotadas->join(',') }}">+ aluno</button>
+                            <button type="button" class="add" data-hora="{{ substr($hora, 0, 5) }}" data-unidade="{{ $c['id'] }}" data-unome="{{ $c['nome'] }}" data-lotadas="{{ $lotadas->join(',') }}">+ aluno{{ $comVaga ? ' com ' . $comVaga : '' }}</button>
                         @endif
                     @elseif(empty($quadros[$hora][$c['id']]))
                         <span class="vazio">—</span>

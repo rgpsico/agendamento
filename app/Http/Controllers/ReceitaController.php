@@ -64,6 +64,14 @@ class ReceitaController extends Controller
         // Clone da query para total filtrado
         $totalReceitas = (clone $query)->sum('valor');
 
+        // Resumo do filtro: recebido, a vencer e em atraso (a lista mostra as mais recentes primeiro)
+        $hoje = now()->toDateString();
+        $resumo = [
+            'recebido' => (float) (clone $query)->where('status', 'RECEBIDA')->sum('valor'),
+            'a_vencer' => (float) (clone $query)->where('status', '!=', 'RECEBIDA')->where(fn ($q) => $q->whereNull('data_vencimento')->orWhereDate('data_vencimento', '>=', $hoje))->sum('valor'),
+            'em_atraso' => (float) (clone $query)->where('status', '!=', 'RECEBIDA')->whereDate('data_vencimento', '<', $hoje)->sum('valor'),
+        ];
+
         // Paginação
         $receitas = $query->orderByRaw(Receita::DATA_COMPETENCIA_SQL . ' DESC')->orderByDesc('id')
                         ->paginate(15)
@@ -71,7 +79,7 @@ class ReceitaController extends Controller
 
         $categorias = FinanceiroCategoria::where('tipo', 'receita')->orderBy('nome')->get();
 
-        return view('admin.financeiro.receitas.index', compact('receitas', 'totalReceitas', 'categorias'));
+        return view('admin.financeiro.receitas.index', compact('receitas', 'totalReceitas', 'categorias', 'resumo'));
     }
 
 
