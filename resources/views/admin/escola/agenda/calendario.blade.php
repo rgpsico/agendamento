@@ -50,11 +50,12 @@
                     <h3 class="page-title">Calendário</h3>
                     <ul class="breadcrumb">
                         <li class="breadcrumb-item">
-                            <a href="">Admin</a>
+                            <a href="{{ route('cliente.dashboard') }}">Admin</a>
                         </li>
                         <li class="breadcrumb-item">
-                            <a href="javascript:(0);">Alunos </a>
+                            <a href="{{ route('agenda.index') }}">Agenda</a>
                         </li>
+                        <li class="breadcrumb-item active">Calendário</li>
                   
                     </ul>
                 </div>
@@ -75,6 +76,9 @@
         $(document).ready(function() {
             $('#calendar1').fullCalendar({
                 locale: 'pt-br',
+                eventLimit: 4,            // no mês: 4 aulas por dia e "+N" para ver o resto
+                timeFormat: 'H:mm',
+                slotLabelFormat: 'H:mm',
                 header: {
                     left: 'prev,next today',
                     center: 'title',

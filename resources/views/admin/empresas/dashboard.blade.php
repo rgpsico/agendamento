@@ -94,10 +94,11 @@
         }
 
         .dash-count h3 {
-            font-size: 2.5rem;
+            font-size: clamp(1.4rem, 2.2vw, 2.5rem); /* valores em reais (R$ 2.866,00) cabem no cartão */
             font-weight: 700;
             color: #333;
             margin: 0;
+            white-space: nowrap;
             counter-reset: number-counter;
         }
 

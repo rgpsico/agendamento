@@ -27,12 +27,15 @@ class AgendaController extends Controller
     public function index()
     {
         
-        if (isset(Auth::user()->professor->id)) {
-            $professor_id = Auth::user()->professor->id; // suponho que o professor esteja logado.
+        // Dono vê as aulas da equipe toda; professora, só as dela (de 30 dias atrás em diante)
+        $professores = \App\Support\AulasVisiveis::professorIds(Auth::user());
+        $professor = (object) ['agendamentos' => Agendamento::with('aluno.usuario', 'modalidade', 'professor.usuario')
+            ->whereIn('professor_id', $professores ?: [0])
+            ->whereDate('data_da_aula', '>=', now()->subDays(30)->toDateString())
+            ->orderBy('data_da_aula')->orderBy('horario')
+            ->limit(1000)
+            ->get()];
 
-            // Obtenha o professor junto com seus agendamentos
-            $professor = Professor::with('agendamentos.aluno.usuario', 'agendamentos.modalidade')->find($professor_id);
-        }
         return view(
             $this->view . '.index',
             [

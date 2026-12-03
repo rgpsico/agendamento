@@ -28,7 +28,7 @@
                             @if($logoSrc)
                                 <img src="{{ $logoSrc }}" class="img-fluid" alt="Logo">
                             @else
-                                <span class="fw-bold fs-5 text-dark">{{ $currentNicho?->marcaTexto() ?? config('app.name') }}</span>
+                                <span class="fw-bold fs-5 text-dark">{{ $currentNicho?->marcaTexto() ?? 'PilatesGestão' }}</span>
                             @endif
                         </a>
                     </div>
@@ -39,7 +39,7 @@
                                 @if($logoSrc ?? null)
                                     <img src="{{ $logoSrc }}" class="img-fluid" alt="Logo">
                                 @else
-                                    <span class="fw-bold fs-5 text-dark">{{ $currentNicho?->marcaTexto() ?? config('app.name') }}</span>
+                                    <span class="fw-bold fs-5 text-dark">{{ $currentNicho?->marcaTexto() ?? 'PilatesGestão' }}</span>
                                 @endif
                             </a>
                             <a id="menu_close" class="menu-close" href="javascript:void(0);">

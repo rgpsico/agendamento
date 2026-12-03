@@ -6,21 +6,25 @@
             </h3>
             <ul class="breadcrumb">
                 <li class="breadcrumb-item">
-                    <a href="">Admin</a>
+                    <a href="{{ route('cliente.dashboard') }}">Admin</a>
                 </li>
-                <li class="breadcrumb-item">
-                    <a href="javascript:void(0);">Alunos</a>
-                </li>
+                <li class="breadcrumb-item active">Dashboard</li>
             </ul>
         </div>
 
         <!-- Formulário de Filtro Responsivo -->
         <div class="col-lg-6 col-md-12">
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="date-filter d-flex">
-                <input type="date" class="form-control" id="start-date" name="data_inicial"
-                    value="{{ request('data_inicial') }}">
-                <input type="date" class="form-control mx-2" id="end-date" name="data_final"
-                    value="{{ request('data_final') }}">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="date-filter d-flex align-items-end flex-wrap gap-2">
+                <label class="mb-0" for="start-date" style="flex:1;min-width:140px">
+                    <small class="text-muted d-block">De</small>
+                    <input type="date" class="form-control" id="start-date" name="data_inicial"
+                        value="{{ request('data_inicial', $data_inicial ?? '') }}">
+                </label>
+                <label class="mb-0" for="end-date" style="flex:1;min-width:140px">
+                    <small class="text-muted d-block">Até</small>
+                    <input type="date" class="form-control" id="end-date" name="data_final"
+                        value="{{ request('data_final', $data_final ?? '') }}">
+                </label>
                 <button type="submit" id="filter-button" class="btn btn-success">Filtrar</button>
             </form>
         </div>

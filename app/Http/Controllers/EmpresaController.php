@@ -61,14 +61,16 @@ class EmpresaController extends Controller
         $data_inicial = $request->input('data_inicial', Carbon::now()->subDays(30)->format('Y-m-d'));
         $data_final = $request->input('data_final', Carbon::now()->format('Y-m-d'));
 
+        // Dono vê os números do estúdio inteiro; professora, só os dela (antes o dono via tudo zerado)
+        $professores = \App\Support\AulasVisiveis::professorIds(Auth::user()) ?: [$professor_id];
+
         // Filtragem dos agendamentos
-        $agendamentos = Agendamento::where('professor_id', $professor_id)
+        $agendamentos = Agendamento::whereIn('professor_id', $professores)
             ->whereBetween('data_da_aula', [$data_inicial, $data_final])
             ->get();
 
         // Cálculos do Dashboard
-        $professor = Professor::find($professor_id);
-        $numeroTotalDeAlunos = $professor->alunos->count();
+        $numeroTotalDeAlunos = \App\Models\AlunoProfessor::whereIn('professor_id', $professores)->distinct()->count('aluno_id');
         $numeroTotalDeAulas = $agendamentos->count();
         $arrecadacao = $agendamentos->sum('valor_aula');
         $aulasCanceladas = $agendamentos->where('status', 'cancelada')->count();

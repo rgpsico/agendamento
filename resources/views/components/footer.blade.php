@@ -1,5 +1,9 @@
 <link rel="stylesheet" href="{{ asset('css/footer.css') }}">
 
+@php
+    // Marca do domínio (PilatesGestão, RJ Passeios...) sem o emoji; nada de dados de outro negócio no rodapé
+    $marcaRodape = trim(preg_replace('/^[^\p{L}\p{N}]+/u', '', $currentNicho?->marcaTexto() ?? '')) ?: 'PilatesGestão';
+@endphp
 <footer class="footer footer-one">
     <div class="footer-top">
         <div class="container">
@@ -25,17 +29,13 @@
                                 @if($footerLogoSrc)
                                     <img src="{{ $footerLogoSrc }}" class="img-fluid" alt="Logo">
                                 @else
-                                    <span class="fw-bold text-white fs-5">{{ $currentNicho?->marcaTexto() ?? config('app.name') }}</span>
+                                    <span class="fw-bold text-white fs-5">{{ $marcaRodape }}</span>
                                 @endif
                             </a>
                         </div>
                         <div class="footer-about-content footer-descricao" style="color:#fff; text-align: left;">
                             <p style="color:#fff;">
-                                {{  $config->footer_descricao ?? 
-                                ' 
-                                Estamos comprometidos em promover a paixão pelos esportes ao ar livre, facilitando o
-                                acesso, o engajamento e o sucesso dos atletas e comunidades costeiras em todo o mundo.
-                                ' }}
+                                {{ $config->footer_descricao ?? 'Agenda, alunos e pagamentos do seu negócio num só lugar.' }}
                                
                             </p>
                         </div>
@@ -47,7 +47,7 @@
                     <div class="footer-widget footer-menu">
                         <h2 class="footer-title light" style="color:#fff;">Alunos</h2>
                         <ul>
-                            <li><a style="color:#fff;" href="">Buscar Professores</a></li>
+                            <li><a style="color:#fff;" href="{{ url('/agendamento') }}">Buscar Professores</a></li>
                             <li><a style="color:#fff;" href="{{ route('home.login') }}">Login</a></li>
                             <li><a style="color:#fff;" href="{{ route('home.registerAluno') }}">Registrar</a></li>
                         </ul>
@@ -69,11 +69,12 @@
                 <!-- Contato -->
                 <div class="col-lg-2 col-md-5">
                     <div class="footer-widget footer-contact">
-                        <h2 class="footer-title" style="color:#fff;">Ligue pra gente</h2>
+                        <h2 class="footer-title" style="color:#fff;">Fale com a gente</h2>
                         <div class="footer-contact-info">
-                            <p><i class="feather-map-pin"></i> Rua Saint Roman, 200 – Rio de Janeiro, Brasil</p>
-                            <p><i class="feather-phone-call"></i> +55 21 99027-1287</p>
-                            <p><i class="feather-mail"></i> {{ $config->email ?? 'rjpasseios@gmail.com' }}</p>
+                            <p><i class="feather-phone-call"></i> <a style="color:#fff;" href="https://wa.me/5521990271287" target="_blank" rel="noopener">+55 21 99027-1287</a></p>
+                            @if($config?->email)
+                                <p><i class="feather-mail"></i> {{ $config->email }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -81,11 +82,6 @@
                 <!-- Newsletter e Social -->
                 <div class="col-lg-3 col-md-7">
                     <div class="footer-widget">
-                        <h2 class="footer-title" style="color:#fff;">Envie um e-mail</h2>
-                        <form action="#" class="subscribe-form">
-                            <input type="email" class="form-control" placeholder="Digite seu e-mail">
-                            <button type="submit" class="btn">Enviar</button>
-                        </form>
                         <div class="social-icon mt-3">
                             <ul>
                                 @if($config && $config->facebook)
@@ -114,7 +110,7 @@
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-6">
-                    <p class="mb-0">© {{ date('Y') }} <a href="https://rogerneves.com.br" target="_blank">Roger Neves</a>. Todos os direitos reservados.</p>
+                    <p class="mb-0">© {{ date('Y') }} {{ $marcaRodape }}. Todos os direitos reservados.</p>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <ul class="policy-menu list-inline mb-0">

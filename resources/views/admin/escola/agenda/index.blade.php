@@ -46,11 +46,11 @@
                                     <thead>
                                         <tr role="row">
                                             <th style="width: 100.859px;">Nome</th>
-                                            <th style="width: 91.2188px;">Email</th>
-                                           
-                                            <th style="width: 155.047px;">Data da aula</th>
-                                            <th style="width: 61.6406px;">Status</th>
-                                            <th style="width: 74.9062px;">Pagamento</th>
+                                            <th>Professora</th>
+                                            <th>Data da aula</th>
+                                            <th>Horário</th>
+                                            <th>Status</th>
+                                            <th>Valor</th>
                                             <th style="width: 74.9062px;">Ações</th>
                                         </tr>
                                     </thead>
@@ -61,7 +61,7 @@
                                                 <td class="sorting_1">
                                                     <h2 class="table-avatar">
                                                         @if($agendamento->aluno)
-                                                            <a href="{{ route('alunos.show', ['id' => $agendamento->aluno->id]) }}">
+                                                            <a href="{{ route('alunos.show', ['id' => $agendamento->aluno->usuario_id]) }}">
                                                                 {{ $agendamento->aluno->usuario->nome ?? 'Aluno sem usuario' }}
                                                             </a>
                                                         @else
@@ -69,14 +69,14 @@
                                                         @endif
                                                     </h2>
                                                 </td>
-                                                <td>{{ $agendamento->modalidade?->nome ?? 'Sem modalidade' }}</td>
-                                                <td>{{ date('d/m/Y', strtotime($agendamento->data_da_aula)) }}</td>
-
+                                                <td>{{ $agendamento->professor->usuario->nome ?? '—' }}</td>
+                                                <td data-order="{{ $agendamento->data_da_aula }}">{{ date('d/m/Y', strtotime($agendamento->data_da_aula)) }}</td>
+                                                <td>{{ $agendamento->horario ? substr($agendamento->horario, 0, 5) : '—' }}</td>
                                                 <td>
-                                                     <span class="btn btn-success">{{$agendamento->status}}</span>    
+                                                    <span class="badge {{ in_array($agendamento->status, \App\Support\VagasHorario::LIVRAM_VAGA, true) ? 'bg-secondary' : 'bg-success' }}">{{ $agendamento->status ?: 'Agendada' }}</span>
                                                 </td>
-                                                <td class="text-start">
-                                                    {{$agendamento->valor_aula}}
+                                                <td class="text-start" style="white-space:nowrap">
+                                                    {{ (float) $agendamento->valor_aula > 0 ? 'R$ ' . number_format((float) $agendamento->valor_aula, 2, ',', '.') : '—' }}
                                                 </td>
 
                                                 <td>

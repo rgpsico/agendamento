@@ -51,8 +51,8 @@
                                             <td>{{$value->id}}</td>                           
                                             <td>{{$value->titulo}}</td>
                                             <td>{{$value->descricao}}</td>
-                                            <td>{{$value->preco}}</td>
-                                            <td>{{$value->tempo_de_aula}}</td>
+                                            <td style="white-space:nowrap">R$ {{ number_format((float) $value->preco, 2, ',', '.') }}</td>
+                                            <td style="white-space:nowrap">{{ $value->tempo_de_aula ? $value->tempo_de_aula . ' min' : '—' }}</td>
                                             <td class="text-center">
                                                 <div class="actions">
                                                     <a class="btn btn-sm bg-info-light" 

@@ -45,7 +45,7 @@
                                             <th>Id</th>
                                             <th>Nomes</th>
                                             <th>Telefone</th>
-                                            <th>Endereço</th>
+                                            <th>E-mail</th>
                                             <th class="text-center">Ação</th>
                                         </tr>
                                     </thead>
@@ -56,11 +56,14 @@
                                   
                                         <tr class="linha_{{$aluno->id}}">
                                             <td>{{$aluno->usuario->id}}</td>                           
-                                            <td>{{$aluno->usuario->nome}}</td>
-                                            <td>{{$aluno->usuario->telefone}}</td>
-                                            <td>{{$aluno->usuario->email}}</td>
+                                            <td><a href="{{ route('alunos.show', ['id' => $aluno->usuario->id]) }}">{{$aluno->usuario->nome}}</a></td>
+                                            <td>{{ $aluno->usuario->telefone ?: '—' }}</td>
+                                            <td>{{ $aluno->usuario->email }}</td>
                                             <td class="text-center">
                                                 <div class="actions">
+                                                    <a class="btn btn-sm bg-success-light" href="{{ route('alunos.show', ['id' => $aluno->usuario->id]) }}">
+                                                        <i class="fe fe-eye"></i> Ver
+                                                    </a>
                                                     <a class="btn btn-sm bg-info-light" 
                                                         href="{{route('aluno.edit',['id' => $aluno->usuario->id])}}"
                                                         data-data="{{$aluno}}"

@@ -52,7 +52,7 @@ class GradeController extends Controller
         $professorId = $soProfessor ? $soProfessor->id : (int) $request->query('professor');
 
         $agendamentos = VagasHorario::ativos(Agendamento::query())
-            ->with(['aluno.usuario', 'professor.usuario'])
+            ->with(['aluno.usuario', 'professor.usuario', 'servico'])
             ->whereHas('professor', fn ($q) => $q->where('empresa_id', $empresa->id))
             ->whereDate('data_da_aula', $dia->toDateString())
             ->when($professorId, fn ($q) => $q->where('professor_id', $professorId))
@@ -131,6 +131,7 @@ class GradeController extends Controller
             'professorId' => $professorId,
             'ehDono' => $soProfessor === null,
             'alunos' => $soProfessor ? collect() : $this->alunosDaEmpresa($empresa),
+            'servicos' => \App\Models\Servicos::where('empresa_id', $empresa->id)->orderBy('titulo')->get(['id', 'titulo']),
         ]);
     }
 
@@ -145,6 +146,7 @@ class GradeController extends Controller
             'unidade_id' => 'nullable|integer',
             'professor_id' => 'required|integer',
             'aluno_id' => 'required|integer',
+            'servico_id' => 'nullable|integer',
         ], [
             'professor_id.required' => 'Escolha a professora.',
             'aluno_id.required' => 'Escolha o aluno.',
@@ -155,8 +157,10 @@ class GradeController extends Controller
         $unidade = ! empty($dados['unidade_id']) ? $empresa->unidades()->where('ativo', true)->find($dados['unidade_id']) : null;
         $aluno = $this->alunosDaEmpresa($empresa)->firstWhere('id', (int) $dados['aluno_id']);
 
-        if (! $professor || ! $aluno || (! empty($dados['unidade_id']) && ! $unidade)) {
-            return $volta->with('error', 'Professora, aluno ou unidade não encontrados nesta empresa.');
+        $servico = ! empty($dados['servico_id']) ? \App\Models\Servicos::where('empresa_id', $empresa->id)->find($dados['servico_id']) : null;
+
+        if (! $professor || ! $aluno || (! empty($dados['unidade_id']) && ! $unidade) || (! empty($dados['servico_id']) && ! $servico)) {
+            return $volta->with('error', 'Professora, aluno, unidade ou serviço não encontrados nesta empresa.');
         }
 
         $nome = $aluno->usuario->nome ?? 'O aluno';
@@ -179,6 +183,7 @@ class GradeController extends Controller
             'aluno_id' => $aluno->id,
             'professor_id' => $professor->id,
             'unidade_id' => $unidade?->id,
+            'servico_id' => $servico?->id,
             'modalidade_id' => $empresa->modalidade_id,
             'data_da_aula' => $dados['data'],
             'horario' => $hora . ':00',

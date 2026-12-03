@@ -26,10 +26,11 @@
 .gd .msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 .gd .aviso{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.92rem}
 .gd .aviso a{color:#92400e;font-weight:700;text-decoration:underline}
-.gd .grade{border:1px solid var(--gd-bd);border-radius:14px;background:#fff;overflow:hidden}
+.gd .grade{border:1px solid var(--gd-bd);border-radius:14px;background:#fff;overflow:clip}
+/* cabeçalho das unidades fixo ao rolar (abaixo do topo do painel, que tem 60px) */
 .gd .linha{display:grid;grid-template-columns:72px repeat(var(--cols),minmax(0,1fr));border-top:1px solid var(--gd-bd)}
 .gd .linha:first-child{border-top:0}
-.gd .cab{background:#f9fafb;font-weight:700;font-size:.9rem;position:sticky;top:0;z-index:2}
+.gd .cab{background:#f9fafb;font-weight:700;font-size:.9rem;position:sticky;top:60px;z-index:5;box-shadow:0 1px 0 var(--gd-bd)}
 .gd .cab>div{padding:10px 12px}
 .gd .cab small{display:block;font-weight:400;color:var(--gd-mut);font-size:.76rem}
 .gd .hora{padding:12px 8px;font-weight:800;font-size:1.05rem;color:var(--gd-tx);border-right:1px solid var(--gd-bd);background:#fcfcfd;text-align:center}
@@ -51,6 +52,9 @@
 .gd .turma li button:hover{color:var(--gd-full);background:#fef2f2}
 .gd .add{align-self:flex-start;border:1px dashed #cbd5e1;background:none;color:var(--gd-mut);border-radius:8px;padding:3px 10px;font-size:.82rem;cursor:pointer}
 .gd .add:hover{border-color:var(--gd-ac);color:var(--gd-ac)}
+.gd .add.lotado{border-style:solid;border-color:#fecaca;color:var(--gd-full);background:#fef2f2;cursor:default}
+.gd .sv{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;background:#eef2ff;color:#4338ca}
+.gd .sv.s1{background:#fef3c7;color:#92400e}.gd .sv.s2{background:#fce7f3;color:#9d174d}.gd .sv.s3{background:#e0f2fe;color:#075985}
 .gd .vazio{color:#cbd5e1;font-size:.8rem}
 .gd .linha.tem .hora{color:var(--gd-ac)}
 .gd .so-aula{display:inline-flex;gap:6px;align-items:center;font-size:.9rem;color:var(--gd-mut);cursor:pointer;margin:0}
@@ -167,10 +171,16 @@
                 <div class="cel">
                     <span class="un">{{ $c['nome'] }}</span>
                     @foreach(($quadros[$hora][$c['id']] ?? []) as $turma)
-                        @php $n = count($turma['alunos']); $cheia = $n >= $turma['capacidade']; @endphp
+                        @php
+                            $n = count($turma['alunos']); $cheia = $n >= $turma['capacidade'];
+                            // serviço da turma (Aparelho, Solo...): "Pilates no aparelho" vira "Aparelho"
+                            $selos = collect($turma['alunos'])->map(fn ($ag) => $ag->servico?->titulo)->filter()->unique()
+                                ->map(fn ($t) => ['nome' => ucfirst(preg_replace('/^pilates\s+(n[oa]\s+)?/iu', '', $t)),
+                                    'cor' => str_contains(mb_strtolower($t), 'aparelho') ? 0 : (str_contains(mb_strtolower($t), 'solo') ? 1 : 2 + crc32(mb_strtolower($t)) % 2)]);
+                        @endphp
                         <div class="turma {{ $cheia ? 'cheia' : '' }}">
                             <div class="tp">
-                                <b>{{ $turma['professor']->usuario->nome ?? 'Professora' }}</b>
+                                <b>{{ $turma['professor']->usuario->nome ?? 'Professora' }}@foreach($selos as $sl)<span class="sv s{{ $sl['cor'] }}">{{ $sl['nome'] }}</span>@endforeach</b>
                                 <span class="vg" title="{{ $cheia ? 'Lotado' : ($turma['capacidade'] - $n) . ' vaga(s) livre(s)' }}">{{ $n }}/{{ $turma['capacidade'] }}</span>
                             </div>
                             <ul>
@@ -195,7 +205,17 @@
                         </div>
                     @endforeach
                     @if($ehDono)
-                        <button type="button" class="add" data-hora="{{ substr($hora, 0, 5) }}" data-unidade="{{ $c['id'] }}" data-unome="{{ $c['nome'] }}">+ aluno</button>
+                        @php
+                            // professoras com a turma cheia neste horário; se todas as da unidade estiverem cheias, não há vaga
+                            $lotadas = collect($quadros[$hora][$c['id']] ?? [])->filter(fn ($t) => count($t['alunos']) >= $t['capacidade'])->keys()->map(fn ($id) => (int) $id);
+                            $daUnidade = $c['unidade'] ? $c['unidade']->professores->pluck('id')->map(fn ($id) => (int) $id) : collect();
+                            $semVaga = $daUnidade->isNotEmpty() && $daUnidade->diff($lotadas)->isEmpty();
+                        @endphp
+                        @if($semVaga)
+                            <span class="add lotado" title="Todas as professoras desta unidade estão com a turma cheia">Lotado</span>
+                        @else
+                            <button type="button" class="add" data-hora="{{ substr($hora, 0, 5) }}" data-unidade="{{ $c['id'] }}" data-unome="{{ $c['nome'] }}" data-lotadas="{{ $lotadas->join(',') }}">+ aluno</button>
+                        @endif
                     @elseif(empty($quadros[$hora][$c['id']]))
                         <span class="vazio">—</span>
                     @endif
@@ -232,9 +252,19 @@
         <select name="professor_id" id="gdProf" required>
             <option value="">Escolha…</option>
             @foreach($professores as $p)
-                <option value="{{ $p->id }}" data-unidades="{{ $p->id ? $todasUnidades->filter(fn ($u) => $u->professores->contains('id', $p->id))->pluck('id')->join(',') : '' }}">{{ $p->usuario->nome ?? 'Professora' }}</option>
+                <option value="{{ $p->id }}" data-nome="{{ $p->usuario->nome ?? 'Professora' }}" data-unidades="{{ $p->id ? $todasUnidades->filter(fn ($u) => $u->professores->contains('id', $p->id))->pluck('id')->join(',') : '' }}">{{ $p->usuario->nome ?? 'Professora' }}</option>
             @endforeach
         </select>
+
+        @if($servicos->isNotEmpty())
+            <label for="gdServico">Serviço</label>
+            <select name="servico_id" id="gdServico">
+                <option value="">Sem serviço</option>
+                @foreach($servicos as $sv)
+                    <option value="{{ $sv->id }}">{{ $sv->titulo }}</option>
+                @endforeach
+            </select>
+        @endif
 
         <label for="gdAlunoBusca">Aluno</label>
         <input type="text" id="gdAlunoBusca" list="gdAlunos" placeholder="Digite o nome" autocomplete="off" required>
@@ -272,12 +302,14 @@
             document.getElementById('gdUnidade').value = un === '0' ? '' : un;
             document.getElementById('gdQuando').textContent = b.dataset.hora.replace(':00', 'h') + ' · ' + b.dataset.unome;
             // professoras da unidade primeiro; as outras continuam disponíveis
-            var daUnidade = [];
+            var daUnidade = [], lotadas = (b.dataset.lotadas || '').split(',').filter(Boolean);
             Array.prototype.forEach.call(prof.options, function (o) {
                 if (!o.value) return;
-                var us = (o.dataset.unidades || '').split(',').filter(Boolean);
+                var us = (o.dataset.unidades || '').split(',').filter(Boolean), cheia = lotadas.indexOf(o.value) >= 0;
                 o.hidden = un !== '0' && us.length > 0 && us.indexOf(un) < 0;
-                if (!o.hidden && (un === '0' || us.indexOf(un) >= 0)) daUnidade.push(o.value);
+                o.disabled = cheia;  // turma cheia: não dá para escolher
+                o.textContent = o.dataset.nome + (cheia ? ' — lotada' : '');
+                if (!o.hidden && !cheia && (un === '0' || us.indexOf(un) >= 0)) daUnidade.push(o.value);
             });
             prof.value = ultimaProf && daUnidade.indexOf(String(ultimaProf)) >= 0 ? String(ultimaProf) : (daUnidade.length === 1 ? daUnidade[0] : '');
             busca.value = ''; alunoId.value = '';
