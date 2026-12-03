@@ -635,6 +635,9 @@
                         <i class="fa-brands fa-whatsapp me-2"></i> Agendar demonstração
                     </a>
                 </div>
+                <a href="{{ route('recursos') }}" class="d-inline-block mt-3 text-white fw-semibold" style="text-underline-offset:4px">
+                    <i class="fa-solid fa-circle-play me-2"></i>Veja o sistema funcionando em vídeo
+                </a>
                 <div class="hero-trust">
                     <span><i class="fa-solid fa-check"></i> Sem cartão de crédito</span>
                     <span><i class="fa-solid fa-check"></i> Configura em 15 min</span>
