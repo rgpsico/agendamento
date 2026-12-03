@@ -143,22 +143,26 @@ class AgendamentoControllerApi extends Controller
         $dia = fn ($a) => Carbon::parse($a->data_da_aula)->toDateString();
         $hora = fn ($a) => \App\Support\VagasHorario::hora((string) $a->horario) ?: '00:00';
 
-        // Mês (período longo): um resumo por dia ("33 alunos · 12 turmas"), que abre a Agenda do dia
+        // Mês (período longo): por dia, uma linha por professora ("Ana Lima · 4 turmas · 12 alunos"), na cor dela,
+        // que abre a agenda do dia filtrada por ela. (Antes era uma barra só por dia, cortada, e parecia vazio.)
         if ($inicio->diffInDays($fim) > 8) {
-            $eventos = $agendamentos->groupBy($dia)->map(function ($doDia, $data) use ($hora) {
-                $turmas = $doDia->groupBy(fn ($a) => $hora($a) . '|' . $a->professor_id)->count();
-                $n = $doDia->count();
+            $eventos = $agendamentos->groupBy(fn ($a) => $dia($a) . '|' . $a->professor_id)->map(function ($grupo) use ($dia, $hora, $cores, $professores) {
+                $a = $grupo->first();
+                $turmas = $grupo->groupBy($hora)->count();
+                $n = $grupo->count();
+                $indice = array_search((int) $a->professor_id, $professores, true);
 
                 return [
-                    'title' => $n . ($n === 1 ? ' aluno' : ' alunos') . ' · ' . $turmas . ($turmas === 1 ? ' turma' : ' turmas'),
-                    'start' => $data,
+                    'title' => ($a->professor->usuario->nome ?? 'Professora') . ' · ' . $turmas . ($turmas === 1 ? ' turma' : ' turmas') . ' · ' . $n . ($n === 1 ? ' aluno' : ' alunos'),
+                    'curto' => \Illuminate\Support\Str::before($a->professor->usuario->nome ?? 'Prof.', ' ') . ' · ' . $n, // celular: "Ana · 9"
+                    'start' => $dia($a),
                     'allDay' => true,
-                    'url' => route('grade.index', ['data' => $data]),
-                    'color' => '#0f766e',
+                    'url' => route('grade.index', ['data' => $dia($a), 'professor' => $a->professor_id]),
+                    'color' => $cores[($indice === false ? 0 : $indice) % count($cores)],
                 ];
             });
 
-            return response()->json($eventos->values());
+            return response()->json($eventos->sortBy('start')->values());
         }
 
         // Semana e dia: uma entrada por turma (professora + horário), com os alunos

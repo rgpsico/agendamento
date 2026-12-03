@@ -54,10 +54,14 @@ class AgendaDoDonoTest extends TestCase
         [$dono] = $this->demo();
 
         $mes = $this->eventos($dono, 35);
-        $this->assertGreaterThanOrEqual(6, count($mes)); // seg a sáb desta semana e da próxima
-        $this->assertMatchesRegularExpression('/^\d+ alunos · \d+ turmas$/', $mes[0]['title']);
+        // por dia, uma linha por professora: "Ana Lima · 4 turmas · 12 alunos", que abre a agenda do dia filtrada
+        $this->assertGreaterThanOrEqual(6 * 4, count($mes)); // seg a sáb, 4 professoras com aula
+        $this->assertMatchesRegularExpression('/^.+ · \d+ turmas? · \d+ alunos?$/u', $mes[0]['title']);
         $this->assertStringContainsString('/agenda-do-dia?data=', $mes[0]['url']);
+        $this->assertStringContainsString('professor=', $mes[0]['url']);
         $this->assertTrue($mes[0]['allDay']);
+        $doDia = collect($mes)->where('start', $mes[0]['start']);
+        $this->assertSame($doDia->count(), $doDia->pluck('title')->map(fn ($t) => strtok($t, '·'))->unique()->count(), 'professora repetida no mesmo dia');
     }
 
     public function test_lista_de_aulas_e_painel_do_dono_nao_ficam_zerados(): void

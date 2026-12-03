@@ -72,11 +72,25 @@
          </div>			
     </div>
 
-    <script>
+    <style>
+    /* mês: o texto da professora quebra linha em vez de ser cortado ("Ana Lima · 4 turmas · 12 alunos") */
+    #calendar1 .fc-day-grid-event .fc-content{white-space:normal;line-height:1.25;padding:1px 2px}
+    #calendar1 .fc-day-grid-event{margin-bottom:2px}
+    @media (max-width:600px){ #calendar1 .fc-day-grid-event .fc-content{font-size:.68rem} }
+</style>
+<script>
         $(document).ready(function() {
             $('#calendar1').fullCalendar({
                 locale: 'pt-br',
-                eventLimit: 4,
+                eventLimit: 5,
+                height: 'auto',           // sem altura fixa: no celular o mês não corta as semanas
+                eventRender: function (evento, elemento) {
+                    // celular: texto curto no mês ("Ana · 9"); o completo fica no toque/título
+                    if (evento.curto && window.innerWidth < 700) {
+                        elemento.find('.fc-title').text(evento.curto);
+                    }
+                    elemento.attr('title', evento.title);
+                },
                 lazyFetching: false,      // mês traz um resumo por dia; semana e dia trazem as turmas: cada visão busca de novo
                 timeFormat: 'H:mm',
                 slotLabelFormat: 'H:mm',
