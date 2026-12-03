@@ -399,6 +399,10 @@ class EmpresaController extends Controller
 
     public function disponibilidade()
     {
+        // "Horários Únicos" gravava tudo no serviço nº 1 (que nem existe) e nunca valeu para nada:
+        // os horários são por serviço, em Horários → Personalizado.
+        return redirect()->route('empresa.disponibilidadePersonalizada');
+
         $diaDaSemana = DiaDaSemana::all();
 
         $id_professor = Auth::user()->professor->id;
@@ -514,6 +518,9 @@ class EmpresaController extends Controller
 
     public function cadastrarDisponibilidade(Request $request)
     {
+        // Desativado: gravava no serviço nº 1 fixo e aceitava qualquer professor_id do formulário.
+        return redirect()->route('empresa.disponibilidadePersonalizada')
+            ->with('success', 'Os horários agora são definidos por serviço, nesta tela.');
 
         $dias = $request->input('dias');
         $hora_inicio = $request->input('start');
@@ -647,6 +654,13 @@ class EmpresaController extends Controller
        $email_user = $userId->email;
 
         $modalidades = Modalidade::doNichoAtual()->get();
+
+        // Sem preço mínimo/máximo preenchido: sugere a faixa dos serviços do estúdio (ignorando os gratuitos)
+        $precos = $model ? \App\Models\Servicos::where('empresa_id', $model->id)->where('preco', '>', 0)->pluck('preco') : collect();
+        $faixaPrecos = $precos->isNotEmpty()
+            ? ['min' => number_format((float) $precos->min(), 2, '.', ''), 'max' => number_format((float) $precos->max(), 2, '.', '')]
+            : [];
+
         return view(
             'admin.empresas.treinoform',    
             [
@@ -654,7 +668,8 @@ class EmpresaController extends Controller
                 'model' => $model,
                 'email_user' => $email_user,
                 'modalidades' => $modalidades,
-                'bairros' => $bairros
+                'bairros' => $bairros,
+                'faixaPrecos' => $faixaPrecos,
             ]
         );
     }

@@ -14,27 +14,25 @@ class IntegrationsController extends Controller
 
    
 
+    // Stripe e Mercado Pago ainda não têm integração (as telas nem existiam e davam erro 500): página "Em breve"
     public function stripe()
     {
-        // Lógica para carregar configurações do Stripe
-        return view('admin.integracoes.stripe');
+        return view('admin.integracoes.em-breve', ['nome' => 'Stripe']);
     }
 
     public function mercadopago()
     {
-        // Lógica para carregar configurações do Mercado Pago
-        return view('integracao.mercadopago');
+        return view('admin.integracoes.em-breve', ['nome' => 'Mercado Pago']);
     }
 
+    // Configurações gerais e relatórios já existem em outras telas
     public function configuracoes()
     {
-        // Lógica para configurações gerais (ex.: regras de split)
-        return view('integracao.configuracoes');
+        return redirect()->route('empresa.pagamento.config.index');
     }
 
     public function relatorios()
     {
-        // Lógica para exibir relatórios de transações
-        return view('integracao.relatorios');
+        return redirect()->route('admin.financeiro.dashboard');
     }
 }

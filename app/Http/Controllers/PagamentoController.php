@@ -46,9 +46,20 @@ class PagamentoController extends Controller
         $this->baseUri = env('ASAAS_ENV') === 'production' ? env('ASAAS_URL') : env('ASAAS_SANDBOX_URL');
     }
 
+    /** Gateway da empresa de quem está logado (o master vê qualquer um); de outra empresa responde 404. */
+    private function meuGateway($id): PagamentoGateway
+    {
+        $q = PagamentoGateway::where('id', $id);
+        if (! Auth::user()->isMasterUser()) {
+            $q->whereIn('empresa_id', \App\Support\EmpresasDoUsuario::ids(Auth::user()) ?: [0]);
+        }
+
+        return $q->firstOrFail();
+    }
+
     public function index()
     {
-        $empresa_id = Auth::user()->empresa->id;
+        $empresa_id = Auth::user()->empresa->id ?? 0;
         $pagamento = PagamentoGateway::where('empresa_id', $empresa_id)->get();
 
         return view('admin.pagamento.index', [
@@ -68,7 +79,7 @@ class PagamentoController extends Controller
 
     public function edit($pagamentoID)
     {
-        $model = PagamentoGateway::where('id', $pagamentoID)->firstOrFail();
+        $model = $this->meuGateway($pagamentoID); // antes abria o gateway (com as chaves) de qualquer empresa
 
         return view('admin.pagamento.create', [
             'pageTitle' => 'Editar Gateway de Pagamento',
@@ -114,7 +125,7 @@ class PagamentoController extends Controller
             'status' => 'required|boolean',
         ]);
 
-        $pagamento = PagamentoGateway::findOrFail($id);
+        $pagamento = $this->meuGateway($id); // antes dava para sobrescrever o gateway de outra empresa
 
         if ($request->status == 1) {
             PagamentoGateway::where('empresa_id', Auth::user()->empresa->id)
