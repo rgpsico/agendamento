@@ -602,6 +602,7 @@
             <span class="navbar-brand-text">PilatesGestão</span>
         </div>
         <div class="d-none d-md-flex align-items-center gap-4">
+            <a href="{{ route('recursos') }}" class="nav-link-custom">Veja funcionando</a>
             <a href="#funcionalidades" class="nav-link-custom">Funcionalidades</a>
             <a href="#modulos" class="nav-link-custom">Módulos</a>
             <a href="#pagamentos" class="nav-link-custom">Pagamentos</a>

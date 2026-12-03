@@ -115,6 +115,14 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         ->home($request);
 })->name('home');
 
+// Vitrine pública com um vídeo por funcionalidade, para mandar aos leads (lista em config/recursos.php).
+// Só no domínio da plataforma: não aparece nos sites dos estúdios nem nos outros nichos.
+Route::get('/recursos', function (\Illuminate\Http\Request $request) {
+    $outrosNichos = ['surfgestao.com.br', 'www.surfgestao.com.br', 'rjpasseios.com.br', 'www.rjpasseios.com.br'];
+    abort_if(app()->has('currentSite') || in_array($request->getHost(), $outrosNichos), 404);
+    return view('recursos');
+})->name('recursos');
+
 // Funil automático: entrada pública, oferta, teste grátis e assinatura
 Route::get('/comecar', [\App\Http\Controllers\FunilController::class, 'comecar'])->middleware('throttle:30,1')->name('funil.comecar');
 Route::get('/validador/{token}/oferta', [\App\Http\Controllers\FunilController::class, 'oferta'])->where('token', '[A-Za-z0-9]{20,64}')->name('validador.oferta');
