@@ -265,3 +265,19 @@ Route::prefix('cliente')->middleware('auth')->group(function () {
     Route::put('/unidades/{unidade}', [\App\Http\Controllers\UnidadeController::class, 'update'])->whereNumber('unidade')->name('unidades.update');
     Route::post('/unidades/{unidade}/ativo', [\App\Http\Controllers\UnidadeController::class, 'ativo'])->whereNumber('unidade')->name('unidades.ativo');
 });
+
+// Remarcação de aulas pelo aluno e mensalidade automática (Asaas): funções opcionais, ligadas por estúdio
+Route::prefix('cliente')->middleware('auth')->group(function () {
+    Route::get('/remarcacao', [\App\Http\Controllers\Aulas\RemarcacaoController::class, 'index'])->name('aulas.remarcacao.index');
+    Route::post('/remarcacao', [\App\Http\Controllers\Aulas\RemarcacaoController::class, 'salvar'])->name('aulas.remarcacao.salvar');
+    Route::get('/remarcacao/link/{aluno}', [\App\Http\Controllers\Aulas\RemarcacaoController::class, 'link'])->whereNumber('aluno')->name('aulas.remarcacao.link');
+    Route::post('/remarcacao/desmarcar/{agendamento}', [\App\Http\Controllers\Aulas\RemarcacaoController::class, 'desmarcar'])->whereNumber('agendamento')->name('aulas.remarcacao.desmarcar');
+
+    Route::get('/mensalidades', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'index'])->name('financeiro.mensalidades.index');
+    Route::post('/mensalidades/configuracao', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'salvar'])->name('financeiro.mensalidades.salvar');
+    Route::post('/mensalidades/asaas', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'conectar'])->name('financeiro.mensalidades.conectar');
+    Route::delete('/mensalidades/asaas', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'desconectar'])->name('financeiro.mensalidades.desconectar');
+    Route::post('/mensalidades/ativar', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'ativar'])->name('financeiro.mensalidades.ativar');
+    Route::post('/mensalidades/{mensalidade}/cancelar', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'cancelar'])->whereNumber('mensalidade')->name('financeiro.mensalidades.cancelar');
+    Route::post('/mensalidades/{mensalidade}/sincronizar', [\App\Http\Controllers\Aulas\MensalidadeController::class, 'sincronizar'])->whereNumber('mensalidade')->name('financeiro.mensalidades.sincronizar');
+});

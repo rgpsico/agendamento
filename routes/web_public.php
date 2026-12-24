@@ -63,3 +63,11 @@ Route::prefix('public')->group(function () {
     //     Route::delete('/{id}/destroy', [CategoryController::class, 'destroy'])->name('category.destroy');
     // });
 });
+
+// Link pessoal do aluno (sem senha): aulas, desmarcar, remarcar e mensalidades
+Route::prefix('minhas-aulas/{token}')->where(['token' => '[A-Za-z0-9]{40}'])->middleware('throttle:40,1')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Aulas\AreaAlunoController::class, 'index'])->name('area-aluno.index');
+    Route::post('/desmarcar/{agendamento}', [\App\Http\Controllers\Aulas\AreaAlunoController::class, 'desmarcar'])->whereNumber('agendamento')->name('area-aluno.desmarcar');
+    Route::get('/reposicao/{credito}', [\App\Http\Controllers\Aulas\AreaAlunoController::class, 'horarios'])->whereNumber('credito')->name('area-aluno.horarios');
+    Route::post('/reposicao/{credito}', [\App\Http\Controllers\Aulas\AreaAlunoController::class, 'remarcar'])->whereNumber('credito')->name('area-aluno.remarcar');
+});

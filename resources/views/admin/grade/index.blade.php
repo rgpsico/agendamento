@@ -1,4 +1,5 @@
 <x-admin.layout title="Agenda do dia">
+@php $usaRemarcacao = $ehDono && \App\Models\RegrasAulas::daEmpresa($empresa)->remarcacao_ativa; @endphp
 <div class="page-wrapper">
 <div class="content container-fluid gd">
 <style>
@@ -200,6 +201,12 @@
                                                 @if($professorId)<input type="hidden" name="filtro_professor" value="{{ $professorId }}">@endif
                                                 <button type="submit" aria-label="Tirar da aula" title="Tirar da aula">×</button>
                                             </form>
+                                            @if($usaRemarcacao && \App\Services\Aulas\Remarcacao::inicio($ag)->isFuture())
+                                                <form method="post" action="{{ route('aulas.remarcacao.desmarcar', $ag->id) }}" onsubmit="return confirm('Desmarcar a aula de {{ e(addslashes($ag->aluno->usuario->nome ?? 'o aluno')) }} das {{ substr($hora, 0, 5) }} e dar uma reposição?')">
+                                                    @csrf <input type="hidden" name="reposicao" value="1">
+                                                    <button type="submit" aria-label="Desmarcar com reposição" title="Desmarcar e dar reposição">↺</button>
+                                                </form>
+                                            @endif
                                         @endif
                                     </li>
                                 @endforeach

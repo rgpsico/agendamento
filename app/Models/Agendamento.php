@@ -14,6 +14,8 @@ class Agendamento extends Model
 
     protected $dates = ['data_da_aula'];
 
+    protected $casts = ['desmarcado_em' => 'datetime'];
+
     public function disponibilidades()
     {
         return $this->hasMany(Disponibilidade::class, 'id_dia');

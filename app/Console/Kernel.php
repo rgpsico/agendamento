@@ -24,6 +24,11 @@ class Kernel extends ConsoleKernel
                  ->appendOutputTo(storage_path('logs/artigo-seo.log'));
 
         // Estúdio de demonstração dos leads volta ao original todo dia às 4h (config/demo.php)
+        $schedule->command('mensalidades:sincronizar')
+                 ->dailyAt('06:30')
+                 ->withoutOverlapping()
+                 ->appendOutputTo(storage_path('logs/mensalidades.log'));
+
         $schedule->command('demo:estudio')
                  ->dailyAt('04:00')
                  ->withoutOverlapping()

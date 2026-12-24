@@ -498,3 +498,7 @@ Route::post('/push/test', [PushTestController::class, 'send'])->middleware(['pai
 use App\Http\Controllers\Api\ValidadorWebhookController;
 Route::post('/webhooks/validador-lead', [ValidadorWebhookController::class, 'store']);
 Route::post('/webhooks/asaas-saas', \App\Http\Controllers\Api\AsaasSaasWebhookController::class);
+
+// Aviso de pagamento do Asaas do estúdio (mensalidade automática)
+Route::post('/asaas/mensalidades/{empresa}', \App\Http\Controllers\Api\MensalidadeWebhookController::class)
+    ->whereNumber('empresa')->middleware('throttle:240,1')->name('mensalidades.webhook');

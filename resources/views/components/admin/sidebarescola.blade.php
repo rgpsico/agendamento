@@ -92,6 +92,9 @@
                         <ul>
                             <!-- Visão geral -->
                             <li><a href="{{ route('admin.financeiro.dashboard') }}">📊 Dashboard</a></li>
+                            @if(auth()->check() && \App\Models\Empresa::where('user_id', auth()->id())->exists())
+                            <li><a href="{{ route('financeiro.mensalidades.index') }}">🔁 Mensalidade automática</a></li>
+                            @endif
 
                             <!-- Contas a receber -->
                             <li class="submenu">
@@ -226,6 +229,7 @@
                             <li><a href="{{ route('grade.index') }}">Agenda do dia</a></li>
                             @if(auth()->check() && \App\Models\Empresa::where('user_id', auth()->id())->exists())
                             <li><a href="{{ route('unidades.index') }}">Unidades</a></li>
+                            <li><a href="{{ route('aulas.remarcacao.index') }}">Remarcação de aulas</a></li>
                             @endif
                             <li><a href="{{ route('agenda.index') }}">Listar Aulas</a></li>
                             <li><a href="{{ route('agenda.calendario') }}">Calendário</a></li>
