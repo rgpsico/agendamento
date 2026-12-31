@@ -38,7 +38,7 @@ class TesteGratisGaRjPasseiosTest extends TestCase
 
         foreach (['/', '/recursos'] as $url) {
             $html = $this->get(self::PILATES . $url)->assertOk()->getContent();
-            preg_match_all('~<a href="([^"]*)"[^>]*>(.*?)</a>~s', $html, $m, PREG_SET_ORDER);
+            preg_match_all('~<a\b[^>]*?\shref="([^"]*)"[^>]*>(.*?)</a>~s', $html, $m, PREG_SET_ORDER);
             $gratis = array_filter($m, fn ($a) => preg_match('/gr[áa]tis/iu', strip_tags($a[2])));
             $this->assertNotEmpty($gratis);
             foreach ($gratis as $a) {

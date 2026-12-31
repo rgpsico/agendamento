@@ -1,1141 +1,430 @@
+{{-- Home do pilatesgestao.com.br. Preços, WhatsApp, vídeos e perguntas ficam no bloco abaixo.
+     Os nomes e valores das telas de demonstração são fictícios. --}}
+@php
+  $whatsapp = '5521990271287';
+  $zap = fn (string $msg) => 'https://wa.me/' . $whatsapp . '?text=' . rawurlencode($msg);
+  $zapDemo = $zap('Olá! Tenho um estúdio de Pilates e queria agendar uma demonstração do PilatesGestão.');
+  $zapGeral = $zap('Olá! Vim pelo site do PilatesGestão e tenho uma dúvida.');
+  $dias = (int) config('funil.trial_dias', 14);
+  $pasta = '/pilatesgestao/';
+
+  // Vídeos do YouTube: os mesmos da página /recursos (config/recursos.php)
+  $videos = collect(config('recursos.itens', []))->filter(fn ($r) => trim($r['youtube'] ?? '') !== '')->take(2)->values();
+
+  $planos = [
+    ['Básico', 'Para quem está começando', 0, ['Até 2 instrutores', 'Até 30 alunos', 'Agendamento online', 'Site básico'], 'Criar conta grátis', route('home.registerProf')],
+    ['Profissional', 'Para estúdios em crescimento', 97, ['Instrutores ilimitados', 'Alunos ilimitados', 'Agendamento online', 'Site com domínio próprio', 'Financeiro completo', 'Mensalidade automática'], "Testar $dias dias grátis", route('funil.comecar')],
+    ['Enterprise', 'Para redes e estúdios grandes', 247, ['Tudo do Profissional', 'Chatbot com IA', 'Geração de conteúdo com IA', 'Várias unidades', 'API e webhooks', 'Suporte prioritário'], 'Falar com vendas', $zap('Olá! Tenho interesse no plano Enterprise do PilatesGestão.')],
+  ];
+
+  $perguntas = [
+    ['Preciso instalar alguma coisa?', 'Não. O PilatesGestão abre no navegador do celular, do tablet ou do computador.'],
+    ["O que acontece depois dos $dias dias?", 'Se quiser continuar, você assina o plano. Se não quiser, não paga nada. O teste não pede cartão de crédito.'],
+    ['Já tenho meus alunos numa planilha. Vou ter que digitar tudo?', 'Não precisa começar do zero. Mande a planilha para a gente e ajudamos a trazer seus alunos para o sistema.'],
+    ['Como a mensalidade cai na minha conta?', 'A cobrança sai pela conta do seu estúdio no Asaas, uma empresa de pagamentos. O aluno paga por Pix, boleto ou cartão. Você só liga essa função se quiser.'],
+    ['Meu estúdio não trabalha com remarcação. Atrapalha?', 'Não. A remarcação fica desligada até você ligar, e as regras são suas.'],
+    ['As professoras veem o financeiro?', 'Só se você liberar. Cada pessoa entra com o próprio acesso e vê apenas as áreas permitidas.'],
+    ['A inteligência artificial responde no WhatsApp?', 'Dá para usar, mas depende de ligar o número do estúdio. Fale com a gente e avaliamos o seu caso.'],
+  ];
+
+  $dados = [
+    ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'PilatesGestão', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://pilatesgestao.com.br/',
+      'offers' => array_map(fn ($p) => ['@type' => 'Offer', 'name' => $p[0], 'price' => (string) $p[2], 'priceCurrency' => 'BRL'], $planos)],
+    ['@context' => 'https://schema.org', '@type' => 'FAQPage',
+      'mainEntity' => array_map(fn ($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $perguntas)],
+  ];
+@endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PilatesGestão — Sistema completo para estúdios de Pilates</title>
-    <meta name="description" content="O sistema feito para estúdios de Pilates: agenda, alunos, mensalidades automáticas, financeiro e site próprio. Pare de gerenciar no caderno e no WhatsApp.">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <style>
-        :root {
-            --primary: #667eea;
-            --primary-dark: #5a67d8;
-            --secondary: #764ba2;
-            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-light: linear-gradient(135deg, #f0f4ff 0%, #f5f0ff 100%);
-            --text-dark: #1a202c;
-            --text-gray: #4a5568;
-            --text-light: #718096;
-            --border: #e2e8f0;
-            --radius: 16px;
-            --shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
-            --shadow-hover: 0 16px 48px rgba(102, 126, 234, 0.25);
-            --whatsapp: #25d366;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PilatesGestão | Sistema para estúdios de Pilates</title>
+<meta name="description" content="Agenda de aparelho e solo, alunos, mensalidades automáticas, financeiro e site próprio. O sistema feito para estúdios de Pilates. Teste {{ $dias }} dias grátis, sem cartão.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="PilatesGestão: seu estúdio em equilíbrio">
+<meta property="og:description" content="Agenda, alunos, mensalidades e financeiro do seu estúdio de Pilates em um só lugar.">
+<meta property="og:image" content="https://pilatesgestao.com.br{{ $pasta }}capa.jpg">
+<meta name="theme-color" content="#143f37">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="{{ $pasta }}reformer.webp" media="(min-width:901px)">
+<style>
+:root{color-scheme:light;--mata:#143f37;--fundo:#0d2f29;--folha:#0f766e;--menta:#d9efe5;--areia:#f2e8de;--pessego:#ffb48f;--tinta:#16302b;--cinza:#526762;--linha:#dbe3df;--cheia:#b3261e}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{background:#fff;color:var(--tinta);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(38px,4.9vw,66px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(30px,3.7vw,48px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:clamp(21px,1.9vw,25px);font-weight:700;letter-spacing:-.01em}
+a{color:inherit}img,video{max-width:100%;display:block}ul,ol{list-style:none;padding:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f08a5b;outline-offset:3px;border-radius:6px}
+.pula{position:absolute;left:-999px}.pula:focus{left:12px;top:12px;z-index:50;background:#fff;padding:12px 18px}
+.faixa{padding:clamp(60px,7.5vw,112px) max(5vw,18px)}.miolo{max-width:1200px;margin:auto}
+.lead{font-size:18px;color:var(--cinza);max-width:58ch;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 26px;border:0;border-radius:999px;background:var(--pessego);color:#3a1604;font-weight:700;text-decoration:none;transition:transform .15s,background .15s;text-align:center}
+.btn:hover{transform:translateY(-2px);background:#ffc3a4}
+.btn.vaz{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}.btn.esc{background:var(--mata);color:#fff}.btn.esc:hover{background:#1c564b}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Poppins', sans-serif; color: var(--text-dark); background: #fff; }
+header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--linha)}
+header .miolo{display:flex;align-items:center;gap:26px;padding:10px max(5vw,18px);max-width:none}
+header img{width:172px;height:auto}
+header nav{display:flex;gap:26px;margin-left:auto}
+header nav a,.entrar{text-decoration:none;font-weight:600;font-size:16px;padding:11px 0;white-space:nowrap}
+header nav a:hover,.entrar:hover{color:var(--folha)}
+header .btn{min-height:46px;padding:8px 22px;font-size:16px;white-space:nowrap}
 
-        /* NAVBAR */
-        .navbar-custom {
-            background: rgba(255,255,255,0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            transition: box-shadow 0.3s;
-        }
-        .navbar-custom.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-        .navbar-brand-text {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .nav-link-custom {
-            color: var(--text-gray) !important;
-            font-weight: 500;
-            font-size: 0.9rem;
-            transition: color 0.2s;
-        }
-        .nav-link-custom:hover { color: var(--primary) !important; }
-        .btn-nav-login {
-            color: var(--primary) !important;
-            font-weight: 600;
-            border: 2px solid var(--primary);
-            border-radius: 50px;
-            padding: 0.4rem 1.2rem;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-        .btn-nav-login:hover { background: var(--primary); color: #fff !important; }
-        .btn-nav-cta {
-            background: var(--gradient);
-            color: #fff !important;
-            font-weight: 600;
-            border-radius: 50px;
-            padding: 0.4rem 1.4rem;
-            font-size: 0.85rem;
-            border: none;
-            transition: all 0.2s;
-        }
-        .btn-nav-cta:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(102,126,234,0.4); }
+.capa{background:var(--mata);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);min-height:min(760px,calc(100vh - 70px));overflow:hidden}
+.capa .txt{align-self:center;padding:60px 30px 60px max(5vw,18px)}
+@media(min-width:1330px){.capa .txt,header .miolo{padding-left:calc((100vw - 1200px)/2)}header .miolo{padding-right:calc((100vw - 1200px)/2)}}
+.capa p{font-size:clamp(18px,1.5vw,20px);color:#d3e6df;margin:22px 0 30px;max-width:42ch}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.garantias{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:24px;font-size:16px;color:#c4dcd4}
+.garantias li::before{content:"";display:inline-block;width:12px;height:6px;border:solid var(--pessego);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(2px,-3px);margin-right:9px}
+.cena{position:relative;min-height:600px}
+.cena .estudio{position:absolute;inset:0 0 0 17%;border-radius:46vw 0 0 0/62% 0 0 0;overflow:hidden}
+.cena .estudio img{width:100%;height:100%;object-fit:cover;object-position:78% 50%}
+.fone{position:relative;background:#0b1f1b;border-radius:38px;padding:9px;box-shadow:0 0 0 2px #35554d}
+.fone video{width:100%;height:auto;aspect-ratio:9/16;border-radius:30px;background:#fff;object-fit:cover}
+.cena .fone{position:absolute;left:3%;bottom:44px;width:clamp(216px,19vw,278px)}
+.pausa{position:absolute;right:20px;top:64px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(13,47,41,.86);color:#fff;display:grid;place-items:center}
+.pausa svg{width:18px;height:18px;fill:currentColor}.pausa .p2,.pausa[aria-pressed=true] .p1{display:none}.pausa[aria-pressed=true] .p2{display:block}
 
-        /* HERO */
-        .hero {
-            background: var(--gradient);
-            padding: 6rem 0 4rem;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 700px;
-            height: 700px;
-            background: rgba(255,255,255,0.07);
-            border-radius: 50%;
-        }
-        .hero::after {
-            content: '';
-            position: absolute;
-            bottom: -40%;
-            left: -10%;
-            width: 500px;
-            height: 500px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 50%;
-        }
-        .hero-badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.2);
-            color: #fff;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 0.35rem 1rem;
-            border-radius: 50px;
-            margin-bottom: 1.5rem;
-            letter-spacing: 0.5px;
-        }
-        .hero h1 {
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 800;
-            color: #fff;
-            line-height: 1.15;
-            margin-bottom: 1.25rem;
-        }
-        .hero p.lead {
-            font-size: 1.1rem;
-            color: rgba(255,255,255,0.88);
-            line-height: 1.7;
-            max-width: 540px;
-        }
-        .hero-btns { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
-        .btn-hero-primary {
-            background: #fff;
-            color: var(--primary);
-            font-weight: 700;
-            border-radius: 50px;
-            padding: 0.85rem 2rem;
-            border: none;
-            font-size: 1rem;
-            transition: all 0.25s;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        }
-        .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); color: var(--primary-dark); }
-        .btn-hero-outline {
-            background: transparent;
-            color: #fff;
-            font-weight: 600;
-            border-radius: 50px;
-            padding: 0.85rem 2rem;
-            border: 2px solid rgba(255,255,255,0.6);
-            font-size: 1rem;
-            transition: all 0.25s;
-        }
-        .btn-hero-outline:hover { background: rgba(255,255,255,0.15); border-color: #fff; color: #fff; }
-        .hero-trust {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 2rem;
-            flex-wrap: wrap;
-            color: rgba(255,255,255,0.85);
-            font-size: 0.85rem;
-        }
-        .hero-trust span { display: flex; align-items: center; gap: 0.4rem; }
-        .hero-trust i { color: #b9f6ca; }
-        .hero-mockup {
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 20px;
-            padding: 1.5rem;
-            backdrop-filter: blur(8px);
-            max-width: 440px;
-            margin-left: auto;
-        }
-        .mockup-bar {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-        .mockup-dot {
-            width: 10px; height: 10px; border-radius: 50%;
-        }
-        .mockup-card {
-            background: rgba(255,255,255,0.95);
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 0.75rem;
-        }
-        .mockup-card-label { font-size: 0.65rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        .mockup-card-value { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin-top: 0.2rem; }
-        .mockup-card-sub { font-size: 0.75rem; color: var(--primary); font-weight: 500; }
-        .mockup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
-        .mockup-mini {
-            background: rgba(255,255,255,0.95);
-            border-radius: 10px;
-            padding: 0.75rem;
-        }
-        .mockup-mini-icon { font-size: 1.2rem; margin-bottom: 0.25rem; }
-        .mockup-mini-text { font-size: 0.72rem; color: var(--text-dark); font-weight: 600; }
+.testa{background:var(--areia)}
+.testa .miolo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,76px);align-items:center}
+.testa .lead{color:#5d5048}
+.quem{margin-top:26px;font-weight:600}
+.nomes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nomes button{min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #cdb9a8;background:none;font-weight:600}
+.nomes button[aria-pressed=true]{background:var(--mata);border-color:var(--mata);color:#fff}
+.nomes button:disabled{opacity:.42;cursor:default}
+.agenda{background:#fff;border-radius:26px;padding:clamp(18px,2.4vw,30px)}
+.agenda>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.agenda strong{font:700 21px "Red Hat Display",sans-serif}.agenda>div:first-child span{color:var(--cinza);font-size:16px}
+.turmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.turma{border:1px solid var(--linha);border-radius:16px;padding:16px;display:flex;flex-direction:column;background:#fff;transition:background .2s}
+.turma.cheia{background:#fdf1ef;border-color:#eec5bf}
+.turma h3{font-size:19px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.turma h3 b{font:700 15px "Red Hat Text",sans-serif;background:var(--menta);color:#0a544d;border-radius:999px;padding:3px 11px}
+.turma.cheia h3 b{background:var(--cheia);color:#fff}
+.turma small{font-size:15px;color:var(--cinza)}.turma.cheia small{color:var(--cheia);font-weight:700}
+.turma ul{margin:10px 0 14px;min-height:172px}
+.turma li{display:flex;justify-content:space-between;align-items:center;min-height:43px;border-top:1px solid var(--linha);font-size:16px}
+.turma li button{width:40px;height:40px;border:0;background:none;color:var(--cinza);font-size:20px;border-radius:50%}
+.turma li button:hover{background:var(--menta)}
+.turma li.novo{font-weight:700}
+.turma .add{margin-top:auto;min-height:48px;border-radius:12px;border:2px dashed #8fb5aa;background:none;font-weight:700;color:var(--folha)}
+.turma .add:hover:not(:disabled){background:var(--menta)}.turma .add:disabled{border-color:var(--linha);color:var(--cinza);cursor:default}
+.aviso{min-height:52px;margin-top:14px;font-size:16px;font-weight:600;display:flex;align-items:center}
 
-        /* LOGOS STRIP */
-        .logos-strip {
-            background: #f8faff;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            padding: 1.25rem 0;
-        }
-        .logos-strip p { font-size: 0.8rem; color: var(--text-light); font-weight: 500; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
-        .logo-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            margin: 0 1.5rem;
-            opacity: 0.55;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-        .logo-item i { font-size: 1.1rem; }
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:clamp(34px,4vw,54px)}
+.bento article{border-radius:26px;padding:clamp(22px,2.4vw,32px);grid-column:span 2;display:flex;flex-direction:column;overflow:hidden}
+.bento article>p{margin:10px 0 24px;color:var(--cinza)}
+.bento .g{grid-column:span 3}
+.bento .c1{background:var(--mata);color:#fff}.bento .c1>p{color:#c9dfd8}
+.bento .c2,.bento .c5{background:var(--menta)}.bento .c3{background:var(--areia)}.bento .c3>p{color:#5d5048}
+.bento .c4{background:var(--pessego)}.bento .c4>p{color:#5a2b14}
+.mini{margin-top:auto;background:#fff;color:var(--tinta);border-radius:16px;padding:8px 18px}
+.mini li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;font-size:16px}.mini li+li{border-top:1px solid var(--linha)}
+.mini span{color:var(--cinza)}.selo{font-weight:700;font-size:15px;color:#0a544d!important;background:var(--menta);padding:3px 11px;border-radius:999px;white-space:nowrap}
+.selo.at{background:#fbe0dc;color:#8f1d16!important}
+.opc{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opc li{background:#fff;border-radius:14px;padding:14px 8px;text-align:center;font-size:16px;line-height:1.3}.opc li b{display:block;font:700 21px "Red Hat Display",sans-serif}
+.opc li.sim{background:var(--folha);color:#fff}
+.din{margin-top:auto;display:grid;gap:12px}.din div{display:grid;grid-template-columns:auto auto;justify-content:space-between;font-size:16px}
+.din i{grid-column:1/-1;height:12px;border-radius:6px;margin-top:5px;background:var(--mata)}.din b{font-weight:700}
+.papo{margin-top:auto;display:grid;gap:8px;font-size:16px;line-height:1.4}
+.papo q{quotes:none;background:#fff;border-radius:16px 16px 16px 4px;padding:11px 15px;margin-right:14%}
+.papo q+q{background:var(--mata);color:#fff;border-radius:16px 16px 4px 16px;margin:0 0 0 14%}
+.nav{margin:auto -40px -60px 0;background:#fff;border-radius:16px 0 0 0;overflow:hidden}
+.nav span{display:block;padding:10px 16px;font-size:15px;color:var(--cinza)}.nav img{width:100%;height:190px;object-fit:cover}
+.tambem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}
+.tambem b{margin-right:6px}.tambem li{border:1px solid #b9cbc4;border-radius:999px;padding:7px 16px;font-size:16px}
 
-        /* SECTIONS */
-        .section { padding: 5rem 0; }
-        .section-alt { background: var(--gradient-light); }
-        .section-label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--primary);
-            margin-bottom: 0.75rem;
-        }
-        .section-title {
-            font-size: clamp(1.6rem, 3vw, 2.4rem);
-            font-weight: 800;
-            color: var(--text-dark);
-            line-height: 1.2;
-            margin-bottom: 1rem;
-        }
-        .section-desc {
-            font-size: 1rem;
-            color: var(--text-gray);
-            line-height: 1.7;
-            max-width: 540px;
-        }
+.videos{background:var(--fundo);color:#fff}.videos .lead{color:#c4dcd4}
+.galeria{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) ;gap:clamp(26px,4vw,60px);margin-top:44px;align-items:start}
+.galeria figure{margin:0}.galeria figcaption{margin-top:14px;font-weight:700;font-size:19px;font-family:"Red Hat Display",sans-serif}
+.galeria figcaption small{display:block;font:400 16px/1.45 "Red Hat Text",sans-serif;color:#c4dcd4;margin-top:4px}
+.deitados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;align-self:center}
+.yt{position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:18px;overflow:hidden;background:#fff;display:block}
+.yt img{width:100%;height:100%;object-fit:cover}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt i{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;background:var(--pessego);display:grid;place-items:center;transition:transform .15s}
+.yt:hover i{transform:scale(1.08)}.yt i svg{width:26px;height:26px;fill:#3a1604;margin-left:4px}
+.mais{grid-column:1/-1;margin-top:10px}
 
-        /* FEATURES */
-        .feature-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 2rem;
-            height: 100%;
-            transition: all 0.3s ease;
-        }
-        .feature-card:hover {
-            transform: translateY(-6px);
-            box-shadow: var(--shadow-hover);
-            border-color: var(--primary);
-        }
-        .feature-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: var(--gradient-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            color: var(--primary);
-            margin-bottom: 1.25rem;
-        }
-        .feature-card h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark); }
-        .feature-card p { font-size: 0.87rem; color: var(--text-gray); line-height: 1.65; }
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:46px}
+.passos li{border-top:4px solid var(--mata);padding-top:22px}.passos p{color:var(--cinza);margin-top:10px}
 
-        /* MODULES */
-        .module-item {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.75rem;
-            margin-bottom: 1rem;
-            transition: all 0.25s;
-            cursor: default;
-        }
-        .module-item:hover { box-shadow: var(--shadow); border-color: var(--primary); }
-        .module-item .module-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
-        .module-item h6 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
-        .module-item p { font-size: 0.82rem; color: var(--text-gray); margin: 0; line-height: 1.5; }
-        .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-        .tag {
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 0.2rem 0.6rem;
-            border-radius: 50px;
-            background: var(--gradient-light);
-            color: var(--primary);
-        }
+.precos{background:var(--areia)}.precos .lead{color:#5d5048}
+.planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:46px;align-items:stretch}
+.planos article{background:#fff;border-radius:26px;padding:clamp(24px,2.6vw,36px);display:flex;flex-direction:column}
+.planos .foco{background:var(--mata);color:#fff}
+.planos article>p{color:var(--cinza);margin-top:6px}.planos .foco>p{color:#c9dfd8}
+.valor{font:800 clamp(42px,4.4vw,58px)/1 "Red Hat Display",sans-serif;letter-spacing:-.03em;margin:24px 0}
+.valor small{font:500 17px "Red Hat Text",sans-serif;letter-spacing:0}
+.planos ul{margin-bottom:28px}.planos li{padding:10px 0;border-top:1px solid var(--linha)}.planos .foco li{border-color:#38665b}
+.planos .btn{margin-top:auto}
 
-        /* HOW IT WORKS */
-        .step-card {
-            text-align: center;
-            padding: 2rem 1.5rem;
-        }
-        .step-number {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: var(--gradient);
-            color: #fff;
-            font-size: 1.3rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.25rem;
-            box-shadow: 0 4px 16px rgba(102,126,234,0.4);
-        }
-        .step-card h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
-        .step-card p { font-size: 0.87rem; color: var(--text-gray); line-height: 1.65; }
-        .step-connector {
-            flex: 1;
-            height: 2px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            opacity: 0.3;
-            margin-top: 1.6rem;
-        }
+.perg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px)}
+details{border-bottom:1px solid var(--linha)}details:first-child{border-top:1px solid var(--linha)}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:19px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font:600 27px/1 "Red Hat Display",sans-serif;color:var(--folha)}
+details[open] summary::after{content:"\2212"}details p{padding:0 40px 22px 0;color:var(--cinza)}
 
-        /* PAYMENTS */
-        .payment-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            padding: 0.5rem 1.1rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin: 0.25rem;
-            transition: all 0.2s;
-        }
-        .payment-badge:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 2px 12px rgba(102,126,234,0.15); }
+.fim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);background:var(--pessego);color:#3a1604}
+.fim>div{padding:clamp(56px,7vw,110px) 5vw clamp(56px,7vw,110px) max(5vw,18px,calc((100vw - 1200px)/2))}
+.fim p{font-size:19px;margin:16px 0 28px;max-width:44ch}
+.fim>img{width:100%;height:100%;min-height:340px;object-fit:cover;border-radius:0 0 0 46vw/0 0 0 58%}
 
-        /* DIFERENCIAIS (substitui depoimentos) */
-        .diff-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 2rem;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .diff-card .diff-icon {
-            width: 48px; height: 48px; border-radius: 12px;
-            background: var(--gradient-light);
-            display: flex; align-items: center; justify-content: center;
-            color: var(--primary); font-size: 1.3rem;
-        }
-        .diff-card h5 { font-size: 1.05rem; font-weight: 700; }
-        .diff-card p { font-size: 0.9rem; color: var(--text-gray); line-height: 1.65; }
+footer{background:var(--fundo);color:#c4dcd4;padding:44px max(5vw,18px) 40px}
+footer .miolo{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:30px}
+footer b{color:#fff;font:700 18px "Red Hat Display",sans-serif}footer div>b:first-child{display:block;margin-bottom:6px}
+footer a{display:block;text-decoration:none;padding:7px 0;overflow-wrap:anywhere}footer a:hover{text-decoration:underline}
+footer .fimlinha{grid-column:1/-1;font-size:15px;border-top:1px solid #2c5149;padding-top:18px}
 
-        /* PRICING */
-        .price-card {
-            background: #fff;
-            border: 2px solid var(--border);
-            border-radius: 20px;
-            padding: 2.5rem;
-            height: 100%;
-            transition: all 0.3s;
-        }
-        .price-card.featured {
-            border-color: var(--primary);
-            background: var(--gradient);
-            color: #fff;
-            transform: scale(1.03);
-            box-shadow: var(--shadow-hover);
-        }
-        .price-card:not(.featured):hover { border-color: var(--primary); box-shadow: var(--shadow); }
-        .price-badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.25);
-            color: #fff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.2rem 0.7rem;
-            border-radius: 50px;
-            margin-bottom: 1rem;
-        }
-        .price-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
-        .price-desc { font-size: 0.82rem; opacity: 0.75; margin-bottom: 1.5rem; }
-        .price-value { font-size: 2.8rem; font-weight: 800; line-height: 1; }
-        .price-value sup { font-size: 1.2rem; font-weight: 600; vertical-align: top; margin-top: 0.5rem; display: inline-block; }
-        .price-value sub { font-size: 0.85rem; font-weight: 400; opacity: 0.75; }
-        .price-divider { border: none; border-top: 1px solid rgba(0,0,0,0.08); margin: 1.5rem 0; }
-        .price-card.featured .price-divider { border-color: rgba(255,255,255,0.2); }
-        .price-feature {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-            margin-bottom: 0.75rem;
-            font-size: 0.87rem;
-        }
-        .price-feature i { font-size: 0.8rem; margin-top: 0.2rem; flex-shrink: 0; }
-        .price-feature.disabled { opacity: 0.4; }
-        .btn-price-primary {
-            display: block;
-            width: 100%;
-            background: #fff;
-            color: var(--primary);
-            font-weight: 700;
-            border-radius: 50px;
-            padding: 0.85rem;
-            border: none;
-            font-size: 0.95rem;
-            margin-top: 1.5rem;
-            text-align: center;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-        .btn-price-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); color: var(--primary-dark); }
-        .btn-price-outline {
-            display: block;
-            width: 100%;
-            background: transparent;
-            color: var(--primary);
-            font-weight: 700;
-            border-radius: 50px;
-            padding: 0.85rem;
-            border: 2px solid var(--primary);
-            font-size: 0.95rem;
-            margin-top: 1.5rem;
-            text-align: center;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-        .btn-price-outline:hover { background: var(--primary); color: #fff; }
+.zapfix{position:fixed;right:22px;bottom:22px;z-index:20;width:58px;height:58px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center}
+.zapfix svg,.barra svg{width:30px;height:30px;fill:currentColor}
+.barra{display:none}
 
-        /* CTA FINAL */
-        .cta-section {
-            background: var(--gradient);
-            padding: 5rem 0;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .cta-section::before {
-            content: '';
-            position: absolute;
-            top: -60%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 800px;
-            height: 800px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 50%;
-        }
-        .cta-section h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; color: #fff; margin-bottom: 1rem; }
-        .cta-section p { font-size: 1.05rem; color: rgba(255,255,255,0.85); max-width: 520px; margin: 0 auto 2rem; }
-        .btn-cta-white {
-            background: #fff;
-            color: var(--primary);
-            font-weight: 700;
-            border-radius: 50px;
-            padding: 1rem 2.5rem;
-            border: none;
-            font-size: 1rem;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.25s;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        }
-        .btn-cta-white:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); color: var(--primary-dark); }
-        .btn-cta-wpp {
-            background: var(--whatsapp);
-            color: #fff;
-            font-weight: 700;
-            border-radius: 50px;
-            padding: 1rem 2rem;
-            border: none;
-            font-size: 1rem;
-            text-decoration: none;
-            display: inline-block;
-            margin-left: 0.75rem;
-            transition: all 0.25s;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        }
-        .btn-cta-wpp:hover { transform: translateY(-3px); color: #fff; opacity: 0.95; }
-
-        /* FOOTER */
-        footer {
-            background: #1a202c;
-            color: rgba(255,255,255,0.7);
-            padding: 3.5rem 0 1.5rem;
-        }
-        footer .brand { color: #fff; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem; }
-        footer .brand span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        footer p { font-size: 0.85rem; line-height: 1.7; }
-        footer h6 { color: #fff; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
-        footer a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; display: block; margin-bottom: 0.4rem; transition: color 0.2s; }
-        footer a:hover { color: var(--primary); }
-        footer .footer-divider { border-color: rgba(255,255,255,0.08); margin: 2rem 0 1.5rem; }
-        footer .footer-bottom { font-size: 0.8rem; color: rgba(255,255,255,0.4); }
-
-        /* WHATSAPP FLOATING BUTTON */
-        .wpp-float {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: var(--whatsapp);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            text-decoration: none;
-            box-shadow: 0 6px 24px rgba(37, 211, 102, 0.5);
-            z-index: 9999;
-            transition: all 0.25s;
-            animation: wpp-pulse 2.4s infinite;
-        }
-        .wpp-float:hover { transform: scale(1.08); color: #fff; }
-        .wpp-float-label {
-            position: absolute;
-            right: 70px;
-            background: #fff;
-            color: var(--text-dark);
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 0.5rem 0.9rem;
-            border-radius: 50px;
-            white-space: nowrap;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-            opacity: 0;
-            transform: translateX(10px);
-            transition: all 0.25s;
-            pointer-events: none;
-        }
-        .wpp-float:hover .wpp-float-label { opacity: 1; transform: translateX(0); }
-        @keyframes wpp-pulse {
-            0% { box-shadow: 0 6px 24px rgba(37,211,102,0.5), 0 0 0 0 rgba(37,211,102,0.5); }
-            70% { box-shadow: 0 6px 24px rgba(37,211,102,0.5), 0 0 0 18px rgba(37,211,102,0); }
-            100% { box-shadow: 0 6px 24px rgba(37,211,102,0.5), 0 0 0 0 rgba(37,211,102,0); }
-        }
-
-        /* MISC */
-        .text-gradient {
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .bg-primary-soft { background: var(--gradient-light); }
-        @media (max-width: 768px) {
-            .hero { padding: 4rem 0 3rem; }
-            .hero-mockup { display: none; }
-            .step-connector { display: none; }
-            .price-card.featured { transform: none; }
-            .btn-cta-wpp { margin-left: 0; margin-top: 0.75rem; }
-            .wpp-float { width: 54px; height: 54px; font-size: 1.6rem; bottom: 18px; right: 18px; }
-        }
-        /* Celular: o espaço entre colunas do g-5 (3rem) era maior que a margem da tela e a página vazava para o lado */
-        @media (max-width: 576px) {
-            .row.g-5 { --bs-gutter-x: 1.5rem; }
-        }
-        /* Celular: logo e botões do topo menores, para "Começar grátis" não sair da tela */
-        .btn-nav-login, .btn-nav-cta { white-space: nowrap; }
-        @media (max-width: 480px) {
-            .navbar-custom { padding: 0.7rem 0; }
-            .navbar-custom .container { gap: 0.5rem; }
-            .navbar-custom .fa-calendar-check { display: none; }
-            .navbar-brand-text { font-size: 1.1rem; }
-            .btn-nav-login, .btn-nav-cta { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
-        }
-        @media (max-width: 360px) {
-            .navbar-brand-text { font-size: 1rem; }
-            .btn-nav-login, .btn-nav-cta { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
-        }
-        @media (max-width: 340px) {
-            .cta-extra { display: none; }
-        }
-    </style>
+@media(max-width:1120px){header nav{display:none}.entrar{margin-left:auto}
+  .bento article,.bento .g{grid-column:span 3}.bento .c5{grid-column:1/-1}
+  .deitados{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .capa{grid-template-columns:minmax(0,1fr);min-height:0}.capa .txt{padding:44px max(5vw,18px) 20px}
+  .cena{min-height:0;height:560px}.cena .estudio{inset:90px 0 0 20%}.cena .fone{left:max(5vw,18px);bottom:30px;width:248px}
+  .testa .miolo,.perg,.fim{grid-template-columns:minmax(0,1fr)}.fim>img{height:300px;min-height:0;border-radius:46vw 0 0 0/70% 0 0 0}.fim>div{padding-bottom:34px}
+  .passos,.planos{grid-template-columns:minmax(0,1fr)}.planos .foco{order:-1}
+  footer .miolo{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  header .miolo{gap:14px}header img{width:140px}header .btn{padding:8px 16px}
+  .acoes .btn{width:100%}
+  .barra .btn{width:auto}
+  .bento{grid-template-columns:minmax(0,1fr)}.bento article,.bento .g,.bento .c5{grid-column:auto}
+  .galeria{grid-template-columns:minmax(0,1fr)}.galeria .fone{max-width:300px}
+  .turmas{gap:8px}.turma{padding:12px 10px}.turma h3{font-size:17px}.turma h3 b{padding:2px 8px}.turma .add{font-size:15px;padding:4px}.agenda{padding:16px 12px}
+  .zapfix{display:none}
+  .barra{position:fixed;inset:auto 0 0;z-index:25;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--linha);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}
+  .barra.on{transform:none;visibility:visible}.barra .btn{flex:1;min-height:50px}.barra .z{flex:0 0 54px;padding:0;background:#1f9d55;color:#fff}
+  footer{padding-bottom:100px}
+}
+@media(max-width:380px){header .miolo{gap:10px}header img{width:116px}header .btn{padding:8px 13px;font-size:15px}.entrar{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<script type="application/ld+json">{!! json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @include('partials.ga')
 </head>
 <body>
+<a class="pula" href="#conteudo">Ir para o conteúdo</a>
 
-{{-- 
-    ============================================================
-    CONFIGURE AQUI: número do WhatsApp e mensagens iniciais
-    Formato: 55 (país) + DDD + número, sem espaços, sem traços.
-    Ex.: 5521987654321
-    ============================================================
---}}
-@php
-    $whatsapp_numero = '5521990271287'; // <-- TROQUE pelo seu número
-    $whatsapp_msg_demo = rawurlencode('Olá! Tenho um estúdio de Pilates e queria agendar uma demonstração do PilatesGestão.');
-    $whatsapp_msg_geral = rawurlencode('Olá! Vim pelo site do PilatesGestão e tenho uma dúvida.');
-@endphp
+<header>
+  <div class="miolo">
+    <a href="{{ route('home') }}" aria-label="PilatesGestão, início"><img src="{{ $pasta }}logo.png" width="480" height="132" alt="Pilates Gestão"></a>
+    <nav aria-label="Seções">
+      <a href="#funcoes">Funções</a>
+      <a href="#videos">Vídeos</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="entrar" href="{{ route('home.login') }}">Entrar</a>
+    <a class="btn" href="{{ route('funil.comecar') }}">Testar grátis</a>
+  </div>
+</header>
 
-<!-- ==================== NAVBAR ==================== -->
-<nav class="navbar-custom" id="navbar">
-    <div class="container d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-2">
-            <i class="fa-solid fa-calendar-check" style="color: var(--primary); font-size: 1.4rem;"></i>
-            <span class="navbar-brand-text">PilatesGestão</span>
-        </div>
-        <div class="d-none d-xl-flex align-items-center gap-4">
-            <a href="{{ route('recursos') }}" class="nav-link-custom">Veja funcionando</a>
-            <a href="#funcionalidades" class="nav-link-custom">Funcionalidades</a>
-            <a href="#modulos" class="nav-link-custom">Módulos</a>
-            <a href="#pagamentos" class="nav-link-custom">Pagamentos</a>
-            <a href="#planos" class="nav-link-custom">Planos</a>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('home.login') }}" class="btn-nav-login text-decoration-none">Entrar</a>
-            <a href="{{ route('funil.comecar') }}" class="btn-nav-cta text-decoration-none">Começar<span class="cta-extra"> grátis</span></a>
-        </div>
+<main id="conteudo">
+<section class="capa" id="topo">
+  <div class="txt">
+    <h1>Seu estúdio em equilíbrio, da agenda ao caixa.</h1>
+    <p>Aparelho, solo, alunos, mensalidades e financeiro em um sistema feito para estúdios de Pilates.</p>
+    <div class="acoes">
+      <a class="btn" href="{{ route('funil.comecar') }}">Testar {{ $dias }} dias grátis</a>
+      <a class="btn vaz" href="{{ $zapDemo }}" target="_blank" rel="noopener">Agendar demonstração</a>
     </div>
-</nav>
-
-<!-- ==================== HERO ==================== -->
-<section class="hero">
-    <div class="container position-relative">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6">
-                <div class="hero-badge">
-                    <i class="fa-solid fa-bolt me-1"></i> Feito para estúdios de Pilates
-                </div>
-                <h1>Pare de gerenciar seu estúdio no <em style="font-style:normal;" class="text-white">caderno</em> e no <em style="font-style:normal;" class="text-white">WhatsApp</em></h1>
-                <p class="lead">
-                    Agenda de aparelho e solo, mensalidades automáticas no Pix e cartão, controle de alunos e instrutores — tudo num único sistema feito sob medida pra estúdios de Pilates.
-                </p>
-                <div class="hero-btns">
-                    <a href="{{ route('funil.comecar') }}" class="btn-hero-primary text-decoration-none">
-                        <i class="fa-solid fa-rocket me-2"></i> Testar 14 dias grátis
-                    </a>
-                    <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_demo }}" target="_blank" rel="noopener" class="btn-hero-outline text-decoration-none">
-                        <i class="fa-brands fa-whatsapp me-2"></i> Agendar demonstração
-                    </a>
-                </div>
-                <a href="{{ route('recursos') }}" class="d-inline-block mt-3 text-white fw-semibold" style="text-underline-offset:4px">
-                    <i class="fa-solid fa-circle-play me-2"></i>Veja o sistema funcionando em vídeo
-                </a>
-                <div class="hero-trust">
-                    <span><i class="fa-solid fa-check"></i> Sem cartão de crédito</span>
-                    <span><i class="fa-solid fa-check"></i> Configura em 15 min</span>
-                    <span><i class="fa-solid fa-check"></i> Cancele quando quiser</span>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="hero-mockup">
-                    <div class="mockup-bar">
-                        <div class="mockup-dot" style="background:#ff5f57;"></div>
-                        <div class="mockup-dot" style="background:#ffbd2e;"></div>
-                        <div class="mockup-dot" style="background:#28c840;"></div>
-                        <span style="font-size:0.7rem; color:rgba(255,255,255,0.6); margin-left:0.5rem;">Painel — PilatesGestão</span>
-                    </div>
-                    <div class="mockup-card">
-                        <div class="mockup-card-label">Aulas hoje</div>
-                        <div class="mockup-card-value">12 aulas confirmadas</div>
-                        <div class="mockup-card-sub"><i class="fa-solid fa-circle-check me-1"></i>3 horários ainda livres</div>
-                    </div>
-                    <div class="mockup-grid">
-                        <div class="mockup-mini">
-                            <div class="mockup-mini-icon">🧘‍♀️</div>
-                            <div class="mockup-mini-text">Aparelho • 8</div>
-                        </div>
-                        <div class="mockup-mini">
-                            <div class="mockup-mini-icon">🤸</div>
-                            <div class="mockup-mini-text">Solo • 4</div>
-                        </div>
-                        <div class="mockup-mini">
-                            <div class="mockup-mini-icon">💰</div>
-                            <div class="mockup-mini-text">Pix recebido hoje</div>
-                        </div>
-                        <div class="mockup-mini">
-                            <div class="mockup-mini-icon">📲</div>
-                            <div class="mockup-mini-text">2 alunos novos</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <ul class="garantias"><li>Sem cartão de crédito</li><li>Cancele quando quiser</li></ul>
+  </div>
+  <div class="cena">
+    <div class="estudio"><img src="{{ $pasta }}reformer.webp" srcset="{{ $pasta }}reformer-m.webp 800w, {{ $pasta }}reformer.webp 1500w" sizes="(max-width:900px) 80vw, 55vw" width="1500" height="1060" alt="Mulher treina no reformer em um estúdio de Pilates" fetchpriority="high"></div>
+    <div class="fone">
+      <video id="demo" muted loop playsinline preload="none" poster="{{ $pasta }}agenda-celular.jpg" width="540" height="960" aria-label="Gravação do sistema no celular: a agenda do dia, com as turmas e quem vem em cada horário"><source src="{{ $pasta }}agenda-celular.mp4" type="video/mp4"></video>
+      <button class="pausa" id="pausa" type="button" aria-pressed="true" aria-label="Tocar vídeo"><svg class="p1" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg><svg class="p2" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2l13 8-13 8z"/></svg></button>
     </div>
+  </div>
 </section>
 
-<!-- ==================== LOGOS ==================== -->
-<div class="logos-strip text-center">
-    <div class="container">
-        <p>Integrado com as ferramentas que seu estúdio já usa</p>
-        <div>
-            <span class="logo-item"><i class="fa-brands fa-stripe"></i> Stripe</span>
-            <span class="logo-item"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span>
-            <span class="logo-item"><i class="fa-brands fa-google"></i> Google OAuth</span>
-            <span class="logo-item"><i class="fa-solid fa-barcode"></i> Asaas / Boleto</span>
-        </div>
+<section class="faixa testa" id="experimente">
+  <div class="miolo">
+    <div>
+      <h2>Experimente: encaixe uma aluna às 17h</h2>
+      <p class="lead">Escolha um nome e adicione em uma das turmas. Quando lota, o sistema avisa e mostra com quem ainda tem vaga.</p>
+      <p class="quem" id="quem">Quem você quer encaixar?</p>
+      <div class="nomes" id="nomes" role="group" aria-labelledby="quem"></div>
     </div>
-</div>
-
-<!-- ==================== FUNCIONALIDADES ==================== -->
-<section class="section" id="funcionalidades">
-    <div class="container">
-        <div class="row justify-content-center text-center mb-5">
-            <div class="col-lg-6">
-                <div class="section-label">Funcionalidades</div>
-                <h2 class="section-title">Tudo que seu estúdio precisa em <span class="text-gradient">um lugar só</span></h2>
-                <p class="section-desc mx-auto">Chega de pular entre planilha, agenda física, WhatsApp e maquininha. Centralize a gestão do seu estúdio numa única plataforma.</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
-                    <h5>Agenda de Aparelho e Solo</h5>
-                    <p>Configure horários, vagas por aparelho e modalidades. Aluno agenda online 24h sem precisar te chamar no WhatsApp.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
-                    <h5>Ficha do Aluno Completa</h5>
-                    <p>Histórico de aulas, plano ativo, pagamentos, observações da avaliação e contato direto. Tudo num clique.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-credit-card"></i></div>
-                    <h5>Mensalidade Automática</h5>
-                    <p>Pix, cartão, boleto recorrente. O sistema cobra, confirma e avisa o aluno em atraso — você não precisa correr atrás.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <h5>Financeiro do Estúdio</h5>
-                    <p>Receitas, despesas, contas a receber e fluxo de caixa. Saiba antes do dia 1 quanto vai entrar no mês.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-globe"></i></div>
-                    <h5>Site Próprio do Estúdio</h5>
-                    <p>Página com seu domínio, fotos, modalidades, depoimentos e botão de agendamento direto. Pronta em minutos.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
-                    <h5>Atendimento com IA</h5>
-                    <p>Chatbot responde dúvidas comuns dos alunos no WhatsApp e no site, libera tempo da recepção e nunca dorme.</p>
-                </div>
-            </div>
-        </div>
+    <div class="agenda">
+      <div><strong>17h, unidade Centro</strong><span>Hoje</span></div>
+      <div class="turmas" id="turmas"></div>
+      <p class="aviso" id="aviso" role="status">Duda tem 1 vaga. Bia tem 2.</p>
     </div>
+  </div>
 </section>
 
-<!-- ==================== MODULOS ==================== -->
-<section class="section section-alt" id="modulos">
-    <div class="container">
-        <div class="row align-items-start g-5">
-            <div class="col-lg-5">
-                <div class="section-label">Módulos do sistema</div>
-                <h2 class="section-title">Uma plataforma <span class="text-gradient">completa</span> e modular</h2>
-                <p class="section-desc">Cada módulo foi pensado para um fluxo específico do estúdio de Pilates, funcionando de forma integrada e coesa.</p>
-                <div class="mt-4 p-3 rounded-3" style="background:#fff; border: 1px solid var(--border);">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <i class="fa-solid fa-shield-halved text-success"></i>
-                        <strong style="font-size:0.9rem;">Cada estúdio com seu próprio espaço</strong>
-                    </div>
-                    <p style="font-size:0.82rem; color:var(--text-gray); margin:0;">Arquitetura multi-tenant: seus dados isolados, domínio próprio e permissões diferentes para dono, recepção e instrutor.</p>
-                </div>
-            </div>
-            <div class="col-lg-7">
-                <div class="module-item d-flex align-items-start gap-3">
-                    <div class="module-icon" style="background:#eff6ff; color:#3b82f6;"><i class="fa-solid fa-calendar-days"></i></div>
-                    <div>
-                        <h6>Agenda & Agendamento</h6>
-                        <p>Calendário visual, configuração por aparelho e horário, modalidades, reservas e lista de espera.</p>
-                        <div class="tag-list">
-                            <span class="tag">Aparelho</span>
-                            <span class="tag">Solo</span>
-                            <span class="tag">Turmas</span>
-                            <span class="tag">Lista de espera</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="module-item d-flex align-items-start gap-3">
-                    <div class="module-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-money-bill-trend-up"></i></div>
-                    <div>
-                        <h6>Financeiro Completo</h6>
-                        <p>Receitas, despesas, fluxo de caixa, contas recorrentes, planos de assinatura e relatórios em Excel.</p>
-                        <div class="tag-list">
-                            <span class="tag">Receitas</span>
-                            <span class="tag">Despesas</span>
-                            <span class="tag">Planos</span>
-                            <span class="tag">Excel Export</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="module-item d-flex align-items-start gap-3">
-                    <div class="module-icon" style="background:#fdf4ff; color:#9333ea;"><i class="fa-solid fa-comments"></i></div>
-                    <div>
-                        <h6>Comunicação com Alunos</h6>
-                        <p>Chat entre alunos e instrutores, lembretes automáticos de aula e cobrança por e-mail e SMS.</p>
-                        <div class="tag-list">
-                            <span class="tag">Chat</span>
-                            <span class="tag">Lembretes</span>
-                            <span class="tag">SMS</span>
-                            <span class="tag">E-mail</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="module-item d-flex align-items-start gap-3">
-                    <div class="module-icon" style="background:#fff7ed; color:#ea580c;"><i class="fa-solid fa-newspaper"></i></div>
-                    <div>
-                        <h6>Blog & Conteúdo com IA</h6>
-                        <p>Publique artigos sobre Pilates, dicas e novidades. A IA ajuda a gerar conteúdo otimizado pra Google.</p>
-                        <div class="tag-list">
-                            <span class="tag">Blog</span>
-                            <span class="tag">IA Generativa</span>
-                            <span class="tag">SEO</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="faixa" id="funcoes">
+  <div class="miolo">
+    <h2>O estúdio inteiro no mesmo lugar</h2>
+    <p class="lead">Comece pela agenda e ligue o resto quando fizer sentido para você.</p>
+    <div class="bento">
+      <article class="g c1"><h3>A mensalidade se cobra sozinha</h3><p>Pix, boleto ou cartão, todo mês, pela conta do seu estúdio. Você vê quem pagou e quem atrasou.</p>
+        <ul class="mini"><li>Marina Alves <span class="selo">Pago no Pix</span></li><li>Tiago Rocha <span class="selo">Pago no cartão</span></li><li>Júlia Prado <span class="selo at">Atrasada</span></li></ul></article>
+      <article class="g c2"><h3>O aluno remarca pelo celular</h3><p>Ele desmarca e escolhe outro horário com vaga, dentro das regras que você definiu.</p>
+        <ul class="opc"><li>Terça<b>08:00</b></li><li class="sim">Quarta<b>17:00</b></li><li>Sexta<b>07:00</b></li></ul></article>
+      <article class="c3"><h3>Financeiro sem planilha</h3><p>Receitas, despesas e o que sobrou no mês.</p>
+        <div class="din"><div><span>Entrou</span><b>R$ 12.480</b><i style="width:100%"></i></div><div><span>Saiu</span><b>R$ 4.930</b><i style="width:39.5%;background:#c98a68"></i></div><div><span>Sobrou</span><b>R$ 7.550</b><i style="width:60.5%;background:var(--folha)"></i></div></div></article>
+      <article class="c4"><h3>Assistente com IA</h3><p>Tira as dúvidas mais comuns no site do estúdio.</p>
+        <div class="papo"><q>Tem aula para gestante?</q><q>Tem, sim! É individual, com liberação médica. Prefere manhã ou tarde?</q></div></article>
+      <article class="c5"><h3>Um site com o seu nome</h3><p>Fotos, aulas, depoimentos e contato, no seu domínio.</p>
+        <div class="nav" aria-hidden="true"><span>seuestudio.com.br</span><img src="{{ $pasta }}estudio.webp" alt="" loading="lazy" width="1200" height="800"></div></article>
     </div>
+    <ul class="tambem"><li style="border:0;padding-left:0"><b>E também:</b></li><li>Ficha do aluno</li><li>Várias unidades</li><li>Acesso por professora</li><li>Quadro de interessados</li><li>Campanhas</li><li>Blog</li></ul>
+    <p class="lead" style="font-size:16px">Nomes e valores das telas são exemplos.</p>
+  </div>
 </section>
 
-<!-- ==================== COMO FUNCIONA ==================== -->
-<section class="section">
-    <div class="container">
-        <div class="row justify-content-center text-center mb-5">
-            <div class="col-lg-6">
-                <div class="section-label">Como funciona</div>
-                <h2 class="section-title">Seu estúdio organizado em <span class="text-gradient">15 minutos</span></h2>
-            </div>
-        </div>
-        <div class="row justify-content-center g-0">
-            <div class="col-md-3">
-                <div class="step-card">
-                    <div class="step-number">1</div>
-                    <h5>Crie sua conta</h5>
-                    <p>Cadastre seu estúdio, configure modalidades (aparelho, solo, kids) e horários disponíveis.</p>
-                </div>
-            </div>
-            <div class="col-md-1 d-none d-md-flex align-items-center">
-                <div class="step-connector"></div>
-            </div>
-            <div class="col-md-3">
-                <div class="step-card">
-                    <div class="step-number">2</div>
-                    <h5>Importe seus alunos</h5>
-                    <p>Suba sua planilha ou cadastre um a um. Nossa equipe ajuda na migração se você quiser.</p>
-                </div>
-            </div>
-            <div class="col-md-1 d-none d-md-flex align-items-center">
-                <div class="step-connector"></div>
-            </div>
-            <div class="col-md-3">
-                <div class="step-card">
-                    <div class="step-number">3</div>
-                    <h5>Comece a receber</h5>
-                    <p>Alunos agendam pelo celular, mensalidades caem automático no Pix e você acompanha tudo num painel.</p>
-                </div>
-            </div>
-        </div>
+<section class="faixa videos" id="videos">
+  <div class="miolo">
+    <h2>Veja o sistema funcionando</h2>
+    <p class="lead">Gravações da tela real do sistema.</p>
+    <div class="galeria">
+      <figure><div class="fone"><video controls playsinline preload="none" poster="{{ $pasta }}turma-cheia.jpg" width="720" height="1280"><source src="{{ $pasta }}turma-cheia.mp4" type="video/mp4"></video></div>
+        <figcaption>Turma cheia? O sistema avisa<small>33 segundos, com legenda e sem som</small></figcaption></figure>
+      <div class="deitados">
+        @foreach($videos as $v)
+        <figure><button class="yt" type="button" data-yt="{{ $v['youtube'] }}" aria-label="Assistir: {{ $v['titulo'] }}"><img src="{{ !empty($v['capa']) ? asset($v['capa']) : 'https://i.ytimg.com/vi/' . $v['youtube'] . '/hqdefault.jpg' }}" alt="" loading="lazy" width="960" height="540"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 1l14 9-14 9z"/></svg></i></button>
+          <figcaption>{{ $v['titulo'] }}<small>{{ $v['resumo'] }}</small></figcaption></figure>
+        @endforeach
+        <p class="mais"><a class="btn vaz" href="{{ route('recursos') }}">Ver a página de vídeos</a></p>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- ==================== PAGAMENTOS ==================== -->
-<section class="section section-alt" id="pagamentos">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6">
-                <div class="section-label">Meios de pagamento</div>
-                <h2 class="section-title">Receba do jeito que <span class="text-gradient">o aluno preferir</span></h2>
-                <p class="section-desc">Integração nativa com os principais gateways do Brasil. Cobrança automática, baixa no recebimento e relatório financeiro consolidado.</p>
-                <div class="mt-4">
-                    <span class="payment-badge"><i class="fa-brands fa-stripe" style="color:#6772e5;"></i> Stripe</span>
-                    <span class="payment-badge"><i class="fa-solid fa-barcode" style="color:#00b894;"></i> Asaas</span>
-                    <span class="payment-badge"><i class="fa-solid fa-file-invoice" style="color:#e17055;"></i> Boleto</span>
-                    <span class="payment-badge"><i class="fa-solid fa-qrcode" style="color:#0984e3;"></i> Pix</span>
-                    <span class="payment-badge"><i class="fa-regular fa-credit-card" style="color:#a29bfe;"></i> Cartão de Crédito</span>
-                    <span class="payment-badge"><i class="fa-solid fa-mobile-screen" style="color:#fd79a8;"></i> Débito</span>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="row g-3">
-                    <div class="col-6">
-                        <div class="feature-card text-center p-3">
-                            <i class="fa-solid fa-rotate me-2 text-primary" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
-                            <h6 style="font-size:0.9rem; font-weight:700;">Mensalidade Recorrente</h6>
-                            <p style="font-size:0.8rem; color:var(--text-gray);">Cobrança automática todo mês, sem você precisar lembrar.</p>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="feature-card text-center p-3">
-                            <i class="fa-solid fa-bell text-primary" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
-                            <h6 style="font-size:0.9rem; font-weight:700;">Aviso de Inadimplência</h6>
-                            <p style="font-size:0.8rem; color:var(--text-gray);">Aluno em atraso recebe lembrete automático por WhatsApp.</p>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="feature-card text-center p-3">
-                            <i class="fa-solid fa-chart-pie text-primary" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
-                            <h6 style="font-size:0.9rem; font-weight:700;">Relatórios Detalhados</h6>
-                            <p style="font-size:0.8rem; color:var(--text-gray);">Quanto entrou, quanto falta, quem deve. Exporta em Excel.</p>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="feature-card text-center p-3">
-                            <i class="fa-solid fa-shield-halved text-primary" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
-                            <h6 style="font-size:0.9rem; font-weight:700;">Pagamento Seguro</h6>
-                            <p style="font-size:0.8rem; color:var(--text-gray);">Criptografia SSL e gateways com certificação PCI-DSS.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<section class="faixa" id="como">
+  <div class="miolo">
+    <h2>Comece em três passos</h2>
+    <ol class="passos">
+      <li><h3>Crie sua conta</h3><p>Responda algumas perguntas rápidas e o teste de {{ $dias }} dias já fica liberado.</p></li>
+      <li><h3>Monte a agenda</h3><p>Cadastre aparelho, solo, professoras, horários e o limite de vagas.</p></li>
+      <li><h3>Traga seus alunos</h3><p>Cadastre um a um ou mande a planilha: a gente ajuda a importar.</p></li>
+    </ol>
+  </div>
 </section>
 
-<!-- ==================== POR QUE ESCOLHER (substitui depoimentos fakes) ==================== -->
-<section class="section">
-    <div class="container">
-        <div class="row justify-content-center text-center mb-5">
-            <div class="col-lg-7">
-                <div class="section-label">Por que escolher o PilatesGestão</div>
-                <h2 class="section-title">Construído <span class="text-gradient">para Pilates</span>, não adaptado de outro segmento</h2>
-                <p class="section-desc mx-auto">Sistemas genéricos de academia ou clínica não entendem o que é uma turma de aparelho com 5 vagas, uma reposição ou um plano com frequência variável. Nós entendemos.</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="diff-card">
-                    <div class="diff-icon"><i class="fa-solid fa-dumbbell"></i></div>
-                    <h5>Pensado pra rotina do estúdio</h5>
-                    <p>Vagas por aparelho, agendamento por nível, reposição de aulas, frequência mensal — funcionalidades que você não encontra em sistema genérico.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="diff-card">
-                    <div class="diff-icon"><i class="fa-solid fa-headset"></i></div>
-                    <h5>Suporte humano no WhatsApp</h5>
-                    <p>Falar com gente de verdade quando precisa. Sem ticket que demora 3 dias, sem chatbot empurrando artigo de ajuda.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="diff-card">
-                    <div class="diff-icon"><i class="fa-solid fa-truck-arrow-right"></i></div>
-                    <h5>Migração assistida grátis</h5>
-                    <p>Já usa planilha ou outro sistema? Nossa equipe importa seus alunos, planos e histórico pra você não começar do zero.</p>
-                </div>
-            </div>
-        </div>
+<section class="faixa precos" id="planos">
+  <div class="miolo">
+    <h2>Escolha o plano do seu estúdio</h2>
+    <p class="lead">Sem taxa de adesão e sem fidelidade.</p>
+    <div class="planos">
+      @foreach($planos as [$nome, $para, $preco, $itens, $rotulo, $link])
+      <article class="{{ $nome === 'Profissional' ? 'foco' : '' }}">
+        <h3>{{ $nome }}</h3><p>{{ $para }}</p>
+        <div class="valor">R$ {{ $preco }}<small> por mês</small></div>
+        <ul>@foreach($itens as $i)<li>{{ $i }}</li>@endforeach</ul>
+        <a class="btn {{ $nome === 'Profissional' ? '' : 'esc' }}" href="{{ $link }}" @if(str_starts_with($link, 'https://wa.me')) target="_blank" rel="noopener" @endif>{{ $rotulo }}</a>
+      </article>
+      @endforeach
     </div>
+  </div>
 </section>
 
-<!-- ==================== PLANOS ==================== -->
-<section class="section section-alt" id="planos">
-    <div class="container">
-        <div class="row justify-content-center text-center mb-5">
-            <div class="col-lg-6">
-                <div class="section-label">Planos e preços</div>
-                <h2 class="section-title">Escolha o plano ideal pro <span class="text-gradient">seu estúdio</span></h2>
-                <p class="section-desc mx-auto">Comece testando 14 dias grátis. Sem taxa de adesão, sem fidelidade.</p>
-            </div>
-        </div>
-        <div class="row g-4 justify-content-center">
-            <div class="col-md-4">
-                <div class="price-card">
-                    <div class="price-name">Básico</div>
-                    <div class="price-desc">Pra estúdios começando</div>
-                    <div class="price-value"><sup>R$</sup>0<sub>/mês</sub></div>
-                    <hr class="price-divider">
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Até 2 instrutores</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Até 30 alunos</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Agendamento online</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Site básico</div>
-                    <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Módulo financeiro</div>
-                    <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Chatbot com IA</div>
-                    <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Domínio personalizado</div>
-                    <a href="{{ route('home.registerProf') }}" class="btn-price-outline">Criar conta grátis</a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="price-card featured">
-                    <div class="price-badge">Mais escolhido</div>
-                    <div class="price-name">Profissional</div>
-                    <div class="price-desc">Pra estúdios em crescimento</div>
-                    <div class="price-value"><sup>R$</sup>97<sub>/mês</sub></div>
-                    <hr class="price-divider">
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Instrutores ilimitados</div>
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Alunos ilimitados</div>
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Agendamento online</div>
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Site + domínio próprio</div>
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Módulo financeiro completo</div>
-                    <div class="price-feature"><i class="fa-solid fa-check"></i> Mensalidade automática</div>
-                    <div class="price-feature disabled" style="color:rgba(255,255,255,0.4);"><i class="fa-solid fa-xmark"></i> Chatbot com IA</div>
-                    <a href="{{ route('funil.comecar') }}" class="btn-price-primary">Testar 14 dias grátis</a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="price-card">
-                    <div class="price-name">Enterprise</div>
-                    <div class="price-desc">Pra redes e estúdios grandes</div>
-                    <div class="price-value"><sup>R$</sup>247<sub>/mês</sub></div>
-                    <hr class="price-divider">
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Tudo do Profissional</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Chatbot com IA</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Geração de conteúdo IA</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Multi-unidades</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> API & Webhooks</div>
-                    <div class="price-feature"><i class="fa-solid fa-check text-success"></i> Suporte prioritário</div>
-                    <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ rawurlencode('Olá! Tenho interesse no plano Enterprise do PilatesGestão.') }}" target="_blank" rel="noopener" class="btn-price-outline">Falar com vendas</a>
-                </div>
-            </div>
-        </div>
-    </div>
+<section class="faixa" id="duvidas">
+  <div class="miolo perg">
+    <div><h2>Dúvidas comuns</h2><p class="lead">Não achou a sua? <a href="{{ $zapGeral }}" target="_blank" rel="noopener">Pergunte no WhatsApp</a>. Quem responde é gente.</p></div>
+    <div>@foreach($perguntas as $q)<details><summary>{{ $q[0] }}</summary><p>{{ $q[1] }}</p></details>@endforeach</div>
+  </div>
 </section>
 
-<!-- ==================== CTA FINAL ==================== -->
-<section class="cta-section">
-    <div class="container position-relative">
-        <h2>Pronto pra deixar a planilha pra trás?</h2>
-        <p>Teste 14 dias grátis ou agende uma demonstração de 20 minutos. Sem cartão de crédito, sem compromisso.</p>
-        <div class="d-inline-flex flex-wrap justify-content-center align-items-center">
-            <a href="{{ route('funil.comecar') }}" class="btn-cta-white">
-                <i class="fa-solid fa-rocket me-2"></i> Começar grátis
-            </a>
-            <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_demo }}" target="_blank" rel="noopener" class="btn-cta-wpp">
-                <i class="fa-brands fa-whatsapp me-2"></i> Agendar demonstração
-            </a>
-        </div>
-        <div class="mt-3" style="color:rgba(255,255,255,0.65); font-size:0.82rem;">
-            Sem cartão de crédito &bull; Configura em 15 minutos &bull; Cancele quando quiser
-        </div>
-    </div>
+<section class="fim" id="comecar">
+  <div>
+    <h2>Abra a agenda de amanhã já no sistema</h2>
+    <p>Teste por {{ $dias }} dias com o seu estúdio de verdade. Se não servir, é só não continuar.</p>
+    <div class="acoes"><a class="btn esc" href="{{ route('funil.comecar') }}">Começar teste grátis</a><a class="btn vaz" href="{{ $zapDemo }}" target="_blank" rel="noopener">Agendar demonstração</a></div>
+  </div>
+  <img src="{{ $pasta }}estudio.webp" alt="Estúdio de Pilates com aparelhos de madeira" loading="lazy" width="1200" height="800">
 </section>
+</main>
 
-<!-- ==================== FOOTER ==================== -->
 <footer>
-    <div class="container">
-        <div class="row g-5">
-            <div class="col-lg-4">
-                <div class="brand"><i class="fa-solid fa-calendar-check me-2"></i><span>PilatesGestão</span></div>
-                <p class="mt-2">O sistema feito sob medida pra estúdios de Pilates: agenda, alunos, mensalidades e financeiro num lugar só.</p>
-            </div>
-            <div class="col-lg-2 col-md-4">
-                <h6>Produto</h6>
-                <a href="#funcionalidades">Funcionalidades</a>
-                <a href="#modulos">Módulos</a>
-                <a href="#planos">Planos</a>
-                <a href="#pagamentos">Pagamentos</a>
-            </div>
-            <div class="col-lg-2 col-md-4">
-                <h6>Plataforma</h6>
-                <a href="{{ route('home.login') }}">Entrar</a>
-                <a href="{{ route('home.registerAluno') }}">Cadastrar aluno</a>
-                <a href="{{ route('home.registerProf') }}">Cadastrar instrutor</a>
-                <a href="{{ route('home.index') }}">Ver estúdios</a>
-            </div>
-            <div class="col-lg-2 col-md-4">
-                <h6>Suporte</h6>
-                <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_geral }}" target="_blank" rel="noopener">WhatsApp</a>
-                <a href="mailto:contato@pilatesgestao.com.br">contato@pilatesgestao.com.br</a>
-                <a href="#">Central de ajuda</a>
-                <a href="#">Status</a>
-            </div>
-            <div class="col-lg-2">
-                <h6>Legal</h6>
-                <a href="{{ url('/termos') }}">Termos de uso</a>
-                <a href="{{ url('/privacidade') }}">Política de Privacidade</a>
-                <a href="{{ url('/lgpd') }}">LGPD</a>
-            </div>
-        </div>
-        <hr class="footer-divider">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="footer-bottom">© {{ date('Y') }} PilatesGestão. Todos os direitos reservados.</div>
-            <div class="d-flex gap-3">
-                <a href="#" style="color:rgba(255,255,255,0.4); font-size:1.1rem;"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://wa.me/{{ $whatsapp_numero }}" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.4); font-size:1.1rem;"><i class="fa-brands fa-whatsapp"></i></a>
-                <a href="#" style="color:rgba(255,255,255,0.4); font-size:1.1rem;"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-        </div>
-    </div>
+  <div class="miolo">
+    <div><b>PilatesGestão</b><p>Agenda, alunos, mensalidades e financeiro para estúdios de Pilates.</p></div>
+    <div><b>Sistema</b><a href="#funcoes">Funções</a><a href="{{ route('recursos') }}">Vídeos</a><a href="#planos">Planos</a></div>
+    <div><b>Acesso</b><a href="{{ route('home.login') }}">Entrar</a><a href="{{ route('home.registerProf') }}">Cadastrar instrutor</a><a href="{{ route('home.registerAluno') }}">Cadastrar aluno</a><a href="{{ route('home.index') }}">Ver estúdios</a></div>
+    <div><b>Contato</b><a href="{{ $zapGeral }}" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:contato@pilatesgestao.com.br">contato@pilatesgestao.com.br</a><a href="{{ url('/termos') }}">Termos de uso</a><a href="{{ url('/privacidade') }}">Privacidade</a><a href="{{ url('/lgpd') }}">LGPD</a></div>
+    <p class="fimlinha">© {{ date('Y') }} PilatesGestão. Fotos: Unsplash.</p>
+  </div>
 </footer>
 
-<!-- ==================== WHATSAPP FLOATING BUTTON ==================== -->
-<a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_geral }}"
-   target="_blank"
-   rel="noopener"
-   class="wpp-float"
-   aria-label="Falar no WhatsApp">
-    <i class="fa-brands fa-whatsapp"></i>
-    <span class="wpp-float-label">Tire suas dúvidas no WhatsApp</span>
-</a>
+@php $icone = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.8.8-1 1.900-.6 3 .3 1 1 2 1.200 2.200s2.100 3.300 5.200 4.500c1.900.8 2.700.6 3.200.6.5-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200-.2-.2-.4-.300z"/></svg>'; @endphp
+<a class="zapfix" href="{{ $zapGeral }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">{!! $icone !!}</a>
+<div class="barra" id="barra"><a class="btn" href="{{ route('funil.comecar') }}">Testar grátis</a><a class="btn z" href="{{ $zapGeral }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">{!! $icone !!}</a></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Navbar scroll effect
-    window.addEventListener('scroll', () => {
-        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
-    });
+{
+  const $ = id => document.getElementById(id);
 
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-</script>
-<script>
+  // Vídeo da abertura: toca sozinho só na tela, sem economia de dados nem redução de movimento
+  const demo = $('demo'), pausa = $('pausa');
+  let querTocar = !matchMedia('(prefers-reduced-motion:reduce)').matches && !(navigator.connection && navigator.connection.saveData);
+  const marca = () => { pausa.setAttribute('aria-pressed', demo.paused); pausa.setAttribute('aria-label', demo.paused ? 'Tocar vídeo' : 'Pausar vídeo'); };
+  demo.addEventListener('play', marca); demo.addEventListener('pause', marca);
+  pausa.addEventListener('click', () => { querTocar = demo.paused; querTocar ? demo.play().catch(() => {}) : demo.pause(); });
+  const olhoVideo = new IntersectionObserver(([e]) => { if (e.isIntersecting && querTocar) demo.play().catch(() => {}); else if (!e.isIntersecting) demo.pause(); }, { threshold: .25 });
+  olhoVideo.observe(demo);
+
+  // Vídeos do YouTube só carregam ao clicar
+  document.querySelectorAll('.yt').forEach(b => b.addEventListener('click', () => {
+    const q = document.createElement('div'), f = document.createElement('iframe');
+    q.className = 'yt';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) + '?autoplay=1&rel=0';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = b.getAttribute('aria-label');
+    q.append(f); b.replaceWith(q); f.focus();
+  }));
+
+  // Agenda de demonstração
+  const MAX = 4, nomes = ['Helena', 'Vitor', 'Camila', 'Rafael'];
+  const turmas = [{ prof: 'Duda', tipo: 'Solo', alunos: ['Aline', 'Débora', 'Paulo'] }, { prof: 'Bia', tipo: 'Aparelho', alunos: ['Bruno', 'Cláudia'] }];
+  let quem = nomes[0];
+  const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
+  const usado = n => turmas.some(t => t.alunos.includes(n));
+  const vagas = t => MAX - t.alunos.length;
+  const livre = () => { quem = nomes.find(n => !usado(n)) || ''; };
+  function incluir(t) { const n = quem; t.alunos.push(n); livre(); const o = turmas.find(x => x !== t);
+    desenhar(vagas(t) ? `${n} entrou na turma da ${t.prof}. Ainda ${vagas(t) > 1 ? 'há ' + vagas(t) + ' vagas' : 'há 1 vaga'}.` : vagas(o) ? `${n} entrou e a turma da ${t.prof} lotou. ${o.prof} ainda tem ${vagas(o)} ${vagas(o) > 1 ? 'vagas' : 'vaga'}.` : `${n} entrou. As duas turmas das 17h estão cheias.`); }
+  function tirar(t, n) { t.alunos = t.alunos.filter(x => x !== n); if (!quem) livre(); desenhar(`${n} saiu. Abriu vaga com a ${t.prof}.`); }
+  function desenhar(texto) {
+    $('nomes').replaceChildren(...nomes.map(n => { const b = el('button', { type: 'button', textContent: n, disabled: usado(n), onclick: () => { quem = n; desenhar(); } }); b.setAttribute('aria-pressed', n === quem); return b; }));
+    $('turmas').replaceChildren(...turmas.map(t => {
+      const cheia = !vagas(t), outra = turmas.find(x => x !== t), add = el('button', { type: 'button', className: 'add' });
+      if (!quem) { add.textContent = 'Todos encaixados'; add.disabled = true; }
+      else if (!cheia) { add.textContent = `+ ${quem}`; add.onclick = () => incluir(t); }
+      else if (vagas(outra)) { add.textContent = `+ ${quem} com ${outra.prof}`; add.onclick = () => incluir(outra); }
+      else { add.textContent = 'Horário lotado'; add.disabled = true; }
+      return el('div', { className: 'turma' + (cheia ? ' cheia' : '') },
+        el('h3', {}, t.prof, el('b', { textContent: `${t.alunos.length}/${MAX}` })), el('small', { textContent: cheia ? 'Turma cheia' : t.tipo }),
+        el('ul', {}, ...t.alunos.map(n => { const x = el('button', { type: 'button', textContent: '×', onclick: () => tirar(t, n) }); x.setAttribute('aria-label', `Tirar ${n} da turma da ${t.prof}`); return el('li', { className: nomes.includes(n) ? 'novo' : '' }, n, x); })), add);
+    }));
+    if (texto) $('aviso').textContent = texto;
+  }
+  desenhar();
+
+  // Barra fixa do celular: aparece depois da abertura e some na chamada final
+  const fora = { topo: false, comecar: true };
+  const olhoBarra = new IntersectionObserver(es => { es.forEach(e => { fora[e.target.id] = !e.isIntersecting; }); $('barra').classList.toggle('on', fora.topo && fora.comecar); });
+  olhoBarra.observe($('topo')); olhoBarra.observe($('comecar'));
+
   // Leva a origem da campanha (utm) para o formulário do teste grátis
-  if (location.search) document.querySelectorAll('a[href$="/comecar"]').forEach(function (a) { a.href += location.search; });
+  if (location.search) document.querySelectorAll('a[href$="/comecar"]').forEach(a => { a.href += location.search; });
+}
 </script>
 </body>
 </html>

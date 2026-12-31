@@ -30,6 +30,8 @@ yarn-error.log
 !public/admin/img/country/*.gif
 !public/surfgestao/*.jpg
 !public/surfgestao/*.png
+!/public/pilatesgestao/*.jpg
+!/public/pilatesgestao/*.png
 !public/rjpasseios/img/*.jpg
 
 # Dados privados (custos de fornecedor), cópias locais e dependências
