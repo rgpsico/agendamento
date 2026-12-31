@@ -44,6 +44,7 @@
         <a href="{{ route('super.admin.index') }}"    class="nav-link"><i class="fas fa-chart-pie"></i> Dashboard</a>
         <a href="{{ route('super.admin.clientes') }}" class="nav-link"><i class="fas fa-building"></i> Clientes</a>
         <a href="{{ route('super.admin.nichos') }}"   class="nav-link active"><i class="fas fa-palette"></i> Nichos</a>
+        <a href="{{ route('super.admin.rjpasseios') }}" class="nav-link {{ request()->routeIs('super.admin.rjpasseios') ? 'active' : '' }}"><i class="fas fa-umbrella-beach"></i> RJ Passeios</a>
         <a href="{{ route('super.admin.videos') }}"   class="nav-link"><i class="fas fa-play-circle"></i> Vídeos</a>
         <a href="{{ route('super.admin.conteudos') }}" class="nav-link"><i class="fas fa-pen-nib"></i> Conteúdo / IA</a>
         <a href="{{ route('home') }}" class="nav-link mt-3"><i class="fas fa-arrow-left"></i> Voltar</a>
@@ -165,6 +166,15 @@
                     <input type="text" name="pixel_id" class="form-control" maxlength="20" inputmode="numeric"
                            value="{{ old('pixel_id', $nicho->pixel_id ?? '') }}" placeholder="Ex: 1368776575052514">
                     <small class="text-muted">Mede a página, o formulário e o teste grátis deste nicho nos anúncios do Facebook e Instagram.</small>
+                </div>
+
+                {{-- Google Analytics --}}
+                <div class="form-card">
+                    <label class="form-label fw-semibold">Google Analytics, GA4 (opcional)</label>
+                    <input type="text" name="ga_id" class="form-control" maxlength="17"
+                           value="{{ old('ga_id', $nicho->ga_id ?? '') }}" placeholder="Ex: G-ABC1234567">
+                    @error('ga_id')<small class="text-danger d-block">O código começa com G- (ID da métrica do fluxo da Web).</small>@enderror
+                    <small class="text-muted">Mede a página do nicho, os cliques no WhatsApp, o formulário e o teste grátis.</small>
                 </div>
 
                 {{-- Palavras do nicho --}}

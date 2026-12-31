@@ -13,6 +13,7 @@
         @endif
         <div class="actions">
             <button type="button" class="btn btn--ocean" data-open="{{ $p->id }}" data-i18n="view_exp">Ver experiência</button>
+            @if(is_int($p->id))<a class="btn btn--gold" href="{{ url('/site/' . $site->slug . '/reservar') }}?passeio={{ $p->id }}" data-i18n="book">Reservar</a>@endif
         </div>
     </div>
 </article>

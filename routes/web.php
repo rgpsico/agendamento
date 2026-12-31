@@ -89,10 +89,13 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         return view('site/surf_landing');
     }
 
-    // Domínio do nicho Turismo → landing page de captação
+    // rjpasseios.com.br → página de passeios (a landing do sistema para agências fica em /para-agencias)
     $dominiosTurismo = ['rjpasseios.com.br', 'www.rjpasseios.com.br'];
     if (in_array($host, $dominiosTurismo)) {
-        return view('site/turismo_landing');
+        return view('site/rjpasseios_home', [
+            'precos'     => \App\Models\RjpTarifa::paraSite(),
+            'avaliacoes' => \App\Models\RjpAvaliacao::where('publicada', true)->latest()->limit(9)->get(),
+        ]);
     }
 
     // admin.<dominio do nicho> → direto pro sistema (login ou painel), sem landing
@@ -114,6 +117,12 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     return app(\App\Http\Controllers\HomeController::class)
         ->home($request);
 })->name('home');
+
+// Landing do sistema para agências de turismo (antes era a home do rjpasseios.com.br)
+Route::get('/para-agencias', function (\Illuminate\Http\Request $request) {
+    abort_unless(in_array($request->getHost(), ['rjpasseios.com.br', 'www.rjpasseios.com.br']), 404);
+    return view('site/turismo_landing');
+})->name('turismo.para_agencias');
 
 // Vitrine pública com um vídeo por funcionalidade, para mandar aos leads (lista em config/recursos.php).
 // Só no domínio da plataforma: não aparece nos sites dos estúdios nem nos outros nichos.
@@ -191,6 +200,10 @@ Route::prefix('admin/crm/leads')->middleware(['auth'])->name('admin.leads.')->gr
     Route::post('/importar', [LeadController::class, 'import'])->name('import');
     Route::post('/importar-texto', [LeadController::class, 'importText'])->name('import.text');
     Route::post('/enviar-emails', [LeadController::class, 'enviarEmails'])->name('enviar.emails');
+    Route::post('/mensagem-whatsapp', [LeadController::class, 'salvarMensagemWhatsapp'])->name('mensagem.whatsapp');
+    Route::post('/nichos', [LeadController::class, 'criarNicho'])->name('nichos.store');
+    Route::delete('/nichos/{nicho}', [LeadController::class, 'excluirNicho'])->name('nichos.destroy');
+    Route::post('/mover-nicho', [LeadController::class, 'moverNicho'])->name('nichos.mover');
     Route::get('/{lead}/whatsapp', [LeadController::class, 'whatsapp'])->name('whatsapp');
     Route::get('/{lead}', [LeadController::class, 'show'])->name('show');
     Route::get('/{lead}/editar', [LeadController::class, 'edit'])->name('edit');
@@ -298,6 +311,13 @@ Route::post('/site/{slug}/contato', [SiteController::class, 'contato'])->middlew
 // Página pública e compartilhável com as datas e horários livres da escola
 Route::get('/site/{slug}/horarios', [\App\Http\Controllers\SiteHorariosController::class, 'mostrar'])->name('site.horarios');
 Route::get('/horarios', [\App\Http\Controllers\SiteHorariosController::class, 'dominio'])->name('site.horarios.dominio');
+// Checkout público dos sites de passeios: escolhe passeio, dia e pessoas e vai para o pagamento (Asaas da empresa)
+Route::get('/site/{slug}/reservar', [\App\Http\Controllers\SiteReservaController::class, 'mostrar'])->name('site.reservar');
+Route::post('/site/{slug}/reservar', [\App\Http\Controllers\SiteReservaController::class, 'reservar'])->middleware('throttle:10,1')->name('site.reservar.enviar');
+Route::get('/site/{slug}/reserva/{token}', [\App\Http\Controllers\SiteReservaController::class, 'reserva'])->where('token', '[0-9a-f-]{36}')->name('site.reserva');
+Route::get('/site/{slug}/reserva/{token}/pagar', [\App\Http\Controllers\SiteReservaController::class, 'pagarDemo'])->where('token', '[0-9a-f-]{36}')->name('site.reserva.pagar.demo');
+Route::post('/site/{slug}/reserva/{token}/pagar', [\App\Http\Controllers\SiteReservaController::class, 'confirmarDemo'])->where('token', '[0-9a-f-]{36}')->middleware('throttle:20,1')->name('site.reserva.confirmar.demo');
+Route::get('/reservar', [\App\Http\Controllers\SiteReservaController::class, 'dominio'])->name('site.reservar.dominio');
 
 Route::get('/landing', [SiteController::class, 'landing'])->name('site.landing');
 Route::post('/landing/lead', [SiteController::class, 'lead'])->name('site.landing.lead');
@@ -502,6 +522,15 @@ Route::prefix('super-admin')->name('super.admin.')->middleware(['auth', 'master'
     // Modalidades por nicho
     Route::post('/nichos/{nicho}/modalidades',                        [SuperAdminController::class, 'nichoModalidadeStore'])->name('nichos.modalidades.store');
     Route::delete('/nichos/{nicho}/modalidades/{modalidade}',         [SuperAdminController::class, 'nichoModalidadeDestroy'])->name('nichos.modalidades.destroy');
+
+    // RJ Passeios: tarifário e avaliações da página
+    Route::get('/rjpasseios',                            [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'index'])->name('rjpasseios');
+    Route::post('/rjpasseios/tarifas',                   [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'tarifaStore'])->name('rjpasseios.tarifa.store');
+    Route::put('/rjpasseios/tarifas/{tarifa}',           [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'tarifaUpdate'])->name('rjpasseios.tarifa.update');
+    Route::delete('/rjpasseios/tarifas/{tarifa}',        [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'tarifaDestroy'])->name('rjpasseios.tarifa.destroy');
+    Route::post('/rjpasseios/avaliacoes',                [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'avaliacaoStore'])->name('rjpasseios.avaliacao.store');
+    Route::patch('/rjpasseios/avaliacoes/{avaliacao}',   [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'avaliacaoToggle'])->name('rjpasseios.avaliacao.toggle');
+    Route::delete('/rjpasseios/avaliacoes/{avaliacao}',  [\App\Http\Controllers\SuperAdminRjPasseiosController::class, 'avaliacaoDestroy'])->name('rjpasseios.avaliacao.destroy');
 
     // Validador de leads (wizard que o lead responde + respostas)
     Route::get('/validador',                      [\App\Http\Controllers\SuperAdminValidadorController::class, 'index'])->name('validador.index');

@@ -10,6 +10,7 @@
     .card{max-width:460px;width:100%;background:#fff;border-radius:18px;padding:30px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
     h2{margin-bottom:8px} p{color:#64748b;line-height:1.5;margin-bottom:16px} a{color:#0d9488;font-weight:600}
   </style>
+@include('partials.ga')
 </head>
 <body>
   <main class="card">

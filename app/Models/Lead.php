@@ -23,6 +23,7 @@ class Lead extends Model
         'observacoes',
         'responsavel_id',
         'campanha_id',
+        'nicho_id',
         'trial_usuario_id',
         'email_enviado_em',
         'whatsapp_enviado_em',
@@ -123,6 +124,11 @@ class Lead extends Model
         return $this->belongsTo(Campanha::class, 'campanha_id');
     }
 
+    public function nicho()
+    {
+        return $this->belongsTo(LeadNicho::class, 'nicho_id');
+    }
+
     public function historicos()
     {
         return $this->hasMany(LeadHistorico::class, 'lead_id')->latest();
@@ -198,8 +204,57 @@ class Lead extends Model
         return $referencia ? $referencia->diffForHumans(null, true) : '-';
     }
 
+    /** Chaves aceitas na mensagem personalizada do WhatsApp (empresa.whatsapp_mensagem). */
+    public const CHAVES_MENSAGEM = ['{nome}', '{nome_completo}', '{bairro}', '{empresa}', '{interesse}'];
+
+    /** Troca as chaves da mensagem pelos dados deste lead. */
+    public function montarMensagem(string $modelo): string
+    {
+        $primeiroNome = trim(explode(' ', trim((string) $this->nome))[0] ?? '');
+
+        return strtr($modelo, [
+            '{nome}'          => $primeiroNome !== '' ? $primeiroNome : (string) $this->nome,
+            '{nome_completo}' => (string) $this->nome,
+            '{bairro}'        => (string) $this->bairro,
+            '{empresa}'       => (string) $this->empresa,
+            '{interesse}'     => (string) $this->interesse,
+        ]);
+    }
+
+    /**
+     * Mensagem do nicho do lead; sem nicho (ou nicho sem frase), a mensagem geral da empresa.
+     * Um lead de um nicho nunca recebe a frase de outro nicho.
+     */
+    public function mensagemPersonalizada(): ?string
+    {
+        static $cache = [], $cacheNicho = [];
+        if (! $this->tenant_id) {
+            return null;
+        }
+        if ($this->nicho_id) {
+            if (! array_key_exists($this->nicho_id, $cacheNicho)) {
+                $cacheNicho[$this->nicho_id] = LeadNicho::whereKey($this->nicho_id)
+                    ->where('tenant_id', $this->tenant_id)->value('whatsapp_mensagem');
+            }
+            $msgNicho = trim((string) $cacheNicho[$this->nicho_id]);
+            if ($msgNicho !== '') {
+                return $msgNicho;
+            }
+        }
+        if (! array_key_exists($this->tenant_id, $cache)) {
+            $cache[$this->tenant_id] = Empresa::whereKey($this->tenant_id)->value('whatsapp_mensagem');
+        }
+        $msg = trim((string) $cache[$this->tenant_id]);
+
+        return $msg !== '' ? $msg : null;
+    }
+
     public function getWhatsappMensagemPadraoAttribute(): string
     {
+        if ($modelo = $this->mensagemPersonalizada()) {
+            return $this->montarMensagem($modelo);
+        }
+
         $primeiroNome = trim(explode(' ', trim($this->nome))[0] ?? $this->nome);
         $nome = $primeiroNome !== '' ? $primeiroNome : $this->nome;
 

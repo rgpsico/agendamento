@@ -77,6 +77,7 @@
             .hero{padding:40px 0 30px}
         }
     </style>
+@include('partials.ga')
 </head>
 <body>
 <header>
@@ -84,7 +85,7 @@
         <a href="{{ route('home') }}" class="logo">PilatesGestão</a>
         <div style="display:flex;gap:8px">
             <a href="https://wa.me/{{ $zap }}?text={{ $msgZap }}" target="_blank" rel="noopener" class="btn btn-zap btn-sm"><i class="fa-brands fa-whatsapp"></i> Falar com a gente</a>
-            <a href="{{ route('home.registerAluno') }}" class="btn btn-pri btn-sm">Testar grátis</a>
+            <a href="{{ route('funil.comecar') }}" class="btn btn-pri btn-sm">Testar grátis</a>
         </div>
     </div>
 </header>
@@ -139,7 +140,7 @@
         <h2>Quer ver com os dados do seu estúdio?</h2>
         <p>Teste grátis por 14 dias, sem cartão de crédito.</p>
         <div class="acoes">
-            <a href="{{ route('home.registerAluno') }}" class="btn btn-pri">Testar 14 dias grátis</a>
+            <a href="{{ route('funil.comecar') }}" class="btn btn-pri">Testar 14 dias grátis</a>
             <a href="https://wa.me/{{ $zap }}?text={{ $msgZap }}" target="_blank" rel="noopener" class="btn btn-zap"><i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp</a>
         </div>
     </section>
@@ -167,6 +168,10 @@ document.querySelectorAll('.compartilhar').forEach(function (b) {
         else { prompt('Copie o link:', link); }
     });
 });
+</script>
+<script>
+  // Leva a origem da campanha (utm) para o formulário do teste grátis
+  if (location.search) document.querySelectorAll('a[href$="/comecar"]').forEach(function (a) { a.href += location.search; });
 </script>
 </body>
 </html>

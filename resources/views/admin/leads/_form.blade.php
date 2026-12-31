@@ -49,6 +49,16 @@
     </div>
 
     <div class="col-md-6 mb-3">
+        <label class="form-label">Nicho <small class="text-muted">(define a mensagem do WhatsApp)</small></label>
+        <select name="nicho_id" class="form-control">
+            <option value="">— Sem nicho —</option>
+            @foreach($nichos ?? [] as $n)
+                <option value="{{ $n->id }}" @selected((int) old('nicho_id', $lead?->nicho_id ?? request('nicho')) === $n->id)>{{ $n->nome }}</option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-md-6 mb-3">
         <label class="form-label">Status <span class="text-danger">*</span></label>
         <select name="status" class="form-control @error('status') is-invalid @enderror" required>
             @foreach($statusList as $key => $label)

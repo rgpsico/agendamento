@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'html' => 'es',
+    'titulo' => 'Cuéntanos un poco sobre ti',
+    'ola' => '¡Hola',
+    'intro' => 'Qué bueno tenerte por aquí. Para conocerte mejor y atenderte como corresponde, necesito unas respuestas rápidas sobre ti y tu negocio.',
+    'simples' => 'Es sencillo, no hay respuestas correctas ni incorrectas.',
+    'tempo' => 'Toma cerca de 1 minuto', 'tempo_n' => ':n preguntas rápidas · cerca de 1 minuto',
+    'vamos' => 'Empecemos', 'voltar' => 'Volver', 'continuar' => 'Continuar', 'enviar' => 'Enviar', 'enviando' => 'Enviando…',
+    'obrigado' => 'Gracias', 'obrigado_ex' => '¡Gracias!', 'recebi' => 'Recibí tus respuestas. Estoy preparando tu oferta…',
+    'contador' => 'Pregunta :i de :n', 'preencha' => 'Completa este campo para continuar.', 'curto' => 'Cuéntame un poco más (al menos :n letras).',
+    'falhou' => 'No se pudo enviar.', 'de_novo' => 'Inténtalo de nuevo.',
+    'nichos' => ['turismo' => 'Turismo y paseos', 'beleza' => 'Belleza y estética', 'surf' => 'Surf', 'bodyboard' => 'Bodyboard', 'pilates' => 'Pilates', 'outro' => 'Otro'],
+    'google' => ['sim' => ['Sí, ya lo tengo'], 'nao' => ['No lo tengo'], 'nao_sei' => ['No sé qué es', 'No hay problema, te explico.']],
+    'campanha' => [
+        'nunca' => ['Nunca', 'Nunca hice publicidad en internet.'],
+        'sozinho' => ['Sí, por mi cuenta', 'Promocioné una publicación o creé un anuncio.'],
+        'agencia' => ['Sí, contraté a alguien', 'Una agencia o un profesional de anuncios.'],
+        'sempre' => ['Hago campañas siempre'],
+    ],
+    'nivel' => [
+        'basico' => ['Solo lo básico', 'Uso WhatsApp y redes personales, y poco la computadora.'],
+        'intermediario' => ['Me las arreglo bien', 'Mi negocio tiene Instagram y publico de vez en cuando.'],
+        'avancado' => ['Uso mucho lo digital', 'Uso anuncios, métricas y varias herramientas.'],
+    ],
+    'perguntas' => [
+        'nome' => ['¿Cómo te llamas?', '¿Cómo puedo llamarte?', 'Tu nombre'],
+        'cidade' => ['¿De dónde eres?', 'Ciudad y país.', 'Ej: Montevideo, Uruguay'],
+        'nicho' => ['¿Qué tipo de negocio tienes?', '', ''],
+        'nicho_outro' => ['¿A qué se dedica tu negocio?', '', 'Ej: Fotografía, Gimnasio…'],
+        'tem_google_meu_negocio' => ['¿Ya tienes Perfil de Empresa en Google?', 'Es la ficha del negocio que aparece en Google y en Maps.', ''],
+        'ja_fez_campanha' => ['¿Hiciste alguna campaña de anuncios?', 'En Instagram, Facebook o Google.', ''],
+        'nivel_digital' => ['¿Cómo te llevas con lo digital?', 'Responde con sinceridad, así puedo ayudarte mejor.', ''],
+        'whatsapp' => ['¿Cuál es tu WhatsApp?', 'Opcional, con código de país. Solo para escribirte si hace falta.', '+54 9 11 5555 9999'],
+        'sobre_negocio' => ['Cuéntame un poco de tu negocio', 'Escribe a tu manera: qué haces, cuántos clientes atiendes al mes y qué es lo que más te complica hoy.', 'Ej: Tengo una escuela de surf con 2 instructores, atiendo unos 40 alumnos al mes y pierdo reservas por tardar en responder…'],
+    ],
+
+    'oferta_titulo' => 'Tu prueba gratis',
+    'pronto' => '¡Listo', 'liberado' => 'Tu prueba gratis está disponible.',
+    'atende' => 'Con lo que me contaste, este plan se adapta a tu negocio', 'de' => 'de',
+    'basico_1' => 'Como estás empezando en lo digital,', 'basico_2' => 'yo mismo te voy a ayudar a armar todo', 'basico_3' => 'en los primeros días.',
+    'intermediario' => 'Puedes empezar por tu cuenta, y si te trabas en algún punto solo escríbeme.',
+    'avancado' => 'Por tu perfil, deberías poder empezar por tu cuenta en pocos minutos.',
+    'dias_gratis' => 'días gratis', 'plano' => 'Plan', 'plano_nome' => 'Profesional', 'por_mes' => '/mes después de la prueba',
+    'itens' => ['Agenda en línea y reservas desde el celular', 'Registro de clientes y finanzas completas', 'Sitio web y dominio propios', 'Cobro automático a tus clientes', 'Sin permanencia: cancela cuando quieras'],
+    'negocio' => 'Nombre de tu negocio', 'negocio_ex' => 'Ej: Escuela de Surf Atardecer',
+    'email' => 'Tu mejor correo (será tu usuario)', 'email_ex' => 'tu@email.com',
+    'senha' => 'Crea una contraseña', 'senha_ex' => 'Mínimo 6 caracteres',
+    'comecar' => 'Empezar mi prueba gratis', 'nota' => 'Solo pagas después de los :n días, si quieres continuar.', 'aviso' => 'A partir de aquí, el sistema está en portugués.',
+
+    'ja_recebi' => '¡Ya recibí tus respuestas!', 'ja_aberto' => 'Tu prueba ya está abierta:', 'entre' => 'entra en tu cuenta', 'em_breve' => 'Pronto me pondré en contacto.',
+    'preparando_titulo' => 'Preparando tu prueba…', 'teste_liberado' => '¡Prueba disponible!', 'preparando' => 'Preparando tu panel…',
+
+    'validacao' => [
+        'required' => 'Completa todos los campos.',
+        'max' => 'Uno de los campos es demasiado largo.',
+        'email.email' => 'Revisa el correo.',
+        'email.unique' => 'Ese correo ya tiene una cuenta. Entra con tu usuario.',
+        'senha.min' => 'La contraseña necesita al menos 6 caracteres.',
+    ],
+];

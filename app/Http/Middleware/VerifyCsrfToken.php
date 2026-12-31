@@ -18,5 +18,8 @@ class VerifyCsrfToken extends Middleware
         // Formulário público do site da empresa: não depende de login, e com a página aberta por horas
         // o token expirava e o visitante via "não foi possível enviar". Tem honeypot e limite por minuto.
         'site/*/contato',
+        // Checkout de reserva do site de passeios: mesmo motivo (página aberta por muito tempo); tem honeypot e limite.
+        'site/*/reservar',
+        'site/*/reserva/*/pagar',
     ];
 }

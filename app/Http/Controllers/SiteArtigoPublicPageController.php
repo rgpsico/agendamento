@@ -36,6 +36,10 @@ class SiteArtigoPublicPageController extends Controller
             ->when($site, fn ($query) => $query->where('site_id', $site->id))
             ->firstOrFail();
 
+        // Sem site no domínio nem no link: os links da página ("voltar", lista) ficam no site do próprio artigo,
+        // para não misturar artigos de outros estúdios (ex.: pilates aparecendo no site da escola de surf).
+        $site = $site ?? $artigo->site;
+
         return view('public.blog.show', [
             'artigo' => $artigo,
             'site' => $site,

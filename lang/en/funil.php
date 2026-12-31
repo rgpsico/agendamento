@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'html' => 'en',
+    'titulo' => 'Tell us a bit about you',
+    'ola' => 'Hi',
+    'intro' => 'Great to have you here. To get to know you and help you the right way, I need a few quick answers about you and your business.',
+    'simples' => 'It is simple, and there are no right or wrong answers.',
+    'tempo' => 'Takes about 1 minute', 'tempo_n' => ':n quick questions · about 1 minute',
+    'vamos' => 'Let\'s start', 'voltar' => 'Back', 'continuar' => 'Continue', 'enviar' => 'Send', 'enviando' => 'Sending…',
+    'obrigado' => 'Thank you', 'recebi' => 'I got your answers. Preparing your offer…',
+    'contador' => 'Question :i of :n', 'preencha' => 'Fill this in to continue.', 'curto' => 'Tell me a little more (at least :n characters).',
+    'falhou' => 'We could not send your answers.', 'de_novo' => 'Please try again.',
+    'nichos' => ['turismo' => 'Tourism and tours', 'beleza' => 'Beauty and aesthetics', 'surf' => 'Surf', 'bodyboard' => 'Bodyboard', 'pilates' => 'Pilates', 'outro' => 'Other'],
+    'google' => ['sim' => ['Yes, I have one'], 'nao' => ['No, I don\'t'], 'nao_sei' => ['I don\'t know what it is', 'No problem, I will explain.']],
+    'campanha' => [
+        'nunca' => ['Never', 'I have never advertised online.'],
+        'sozinho' => ['Yes, on my own', 'I boosted a post or created an ad myself.'],
+        'agencia' => ['Yes, I hired someone', 'An agency or an ads professional.'],
+        'sempre' => ['I advertise all the time'],
+    ],
+    'nivel' => [
+        'basico' => ['Just the basics', 'I use WhatsApp and personal social media, and rarely a computer.'],
+        'intermediario' => ['I get by well', 'My business has an Instagram and I post now and then.'],
+        'avancado' => ['I am very active online', 'I use ads, metrics and several tools.'],
+    ],
+    'perguntas' => [
+        'nome' => ['What is your name?', 'What should I call you?', 'Your name'],
+        'cidade' => ['Where are you from?', 'City and country.', 'E.g. Lisbon, Portugal'],
+        'nicho' => ['What type of business do you have?', '', ''],
+        'nicho_outro' => ['What does your business do?', '', 'E.g. Photography, Gym…'],
+        'tem_google_meu_negocio' => ['Do you have a Google Business Profile?', 'It is the business page that shows up on Google and Maps.', ''],
+        'ja_fez_campanha' => ['Have you ever run an ad campaign?', 'On Instagram, Facebook or Google.', ''],
+        'nivel_digital' => ['How comfortable are you with digital tools?', 'Be honest, it helps me support you better.', ''],
+        'whatsapp' => ['What is your WhatsApp number?', 'Optional, with country code. Only so I can reach you if needed.', '+1 555 010 9999'],
+        'sobre_negocio' => ['Tell me a bit about your business', 'In your own words: what you do, how many customers you serve per month and what gets in your way the most today.', 'E.g. I run a surf school with 2 instructors, teach about 40 students per month and lose bookings because I take too long to reply…'],
+    ],
+
+    'oferta_titulo' => 'Your free trial',
+    'pronto' => 'All set', 'liberado' => 'Your free trial is ready.',
+    'atende' => 'From what you told me, the plan below fits your business', 'de' => 'in',
+    'basico_1' => 'Since you are just starting with digital tools,', 'basico_2' => 'I will personally help you set everything up', 'basico_3' => 'in the first days.',
+    'intermediario' => 'You can start on your own, and if you get stuck just message me.',
+    'avancado' => 'From your profile, you should be up and running on your own in a few minutes.',
+    'dias_gratis' => 'days free', 'plano' => 'Plan:', 'plano_nome' => 'Professional', 'por_mes' => '/month after the trial',
+    'itens' => ['Online schedule and bookings by phone', 'Customer records and full finances', 'Your own website and domain', 'Automatic billing for your customers', 'No lock-in: cancel anytime'],
+    'negocio' => 'Name of your business', 'negocio_ex' => 'E.g. Sunset Surf School',
+    'email' => 'Your best email (this will be your login)', 'email_ex' => 'you@email.com',
+    'senha' => 'Create a password', 'senha_ex' => 'At least 6 characters',
+    'comecar' => 'Start my free trial', 'nota' => 'You only pay after the :n days, if you want to continue.', 'aviso' => 'From here on, the system itself is in Portuguese.',
+
+    'ja_recebi' => 'I already have your answers!', 'ja_aberto' => 'Your trial is already open:', 'entre' => 'sign in to your account', 'em_breve' => 'I will be in touch soon.',
+    'preparando_titulo' => 'Preparing your trial…', 'teste_liberado' => 'Your trial is open!', 'preparando' => 'Preparing your dashboard…',
+
+    'validacao' => [
+        'required' => 'Please fill in all the fields.',
+        'max' => 'One of the fields is too long.',
+        'email.email' => 'Check your email.',
+        'email.unique' => 'This email already has an account. Please sign in.',
+        'senha.min' => 'The password needs at least 6 characters.',
+    ],
+];

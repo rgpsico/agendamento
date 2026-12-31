@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Stúdio Renata Botan · Pilates e Treinamento de Força em Colíder</title>
+<meta name="description" content="Atendimento personalizado em Treinamento de Força e Pilates no Centro de Colíder - MT.">
+<meta property="og:title" content="Stúdio Renata Botan · Pilates e Força">
+<meta property="og:description" content="Atendimento personalizado em Treinamento de Força e Pilates em Colíder - MT.">
+<meta property="og:image" content="img/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6f1; --bg2:#f2ebe2; --ink:#2b211b; --mut:#75675c; --line:#e5dbcf;
+  --tc:#b5603f; --tc2:#93492d; --olive:#6f7a55; --cream:#fffaf4; --dark:#1f1813;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--tc)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-zap{background:#25d366;color:#fff;box-shadow:0 10px 24px rgba(37,211,102,.28)}
+.btn-tc{background:var(--tc);color:#fff;box-shadow:0 10px 24px rgba(181,96,63,.25)}
+.btn-tc:hover{background:var(--tc2)}
+.btn-ghost{border:1.5px solid currentColor;color:var(--ink)}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* faixa da apresentação */
+.demo-bar{background:var(--dark);color:#efe4d8;font-size:13px;text-align:center;padding:9px 16px calc(9px) ;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+.demo-bar a{color:#f3b392;font-weight:700;text-decoration:none;white-space:nowrap}
+
+/* topo */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(250,246,241,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.top.scrolled{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-mark{width:40px;height:40px;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;font:600 17px Fraunces,serif;letter-spacing:.02em}
+.logo b{font:600 18px/1 Fraunces,serif;display:block}
+.logo small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+nav.menu{display:flex;gap:26px;font-size:14px;font-weight:600}
+nav.menu a{text-decoration:none;color:var(--mut)}
+nav.menu a:hover{color:var(--ink)}
+.top .btn{padding:10px 18px;font-size:14px}
+@media(max-width:860px){nav.menu{display:none}}
+@media(max-width:420px){.top .btn span{display:none}.top .btn{padding:10px 12px}}
+
+/* hero */
+.hero{padding:42px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:54px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,72px);margin:16px 0 20px}
+.hero h1 em{font-style:italic;color:var(--tc);font-weight:400}
+.hero p.lead{font-size:18px;color:var(--mut);max-width:30em;margin:0 0 30px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;font-size:14px;color:var(--mut)}
+.hero .facts span{display:flex;align-items:center;gap:8px}
+.hero .facts svg{width:18px;height:18px;color:var(--olive)}
+.hero-photo{position:relative}
+.hero-photo .main{border-radius:200px 200px var(--r) var(--r);overflow:hidden;aspect-ratio:4/5;box-shadow:0 30px 60px -20px rgba(60,35,20,.35)}
+.hero-photo .main img{width:100%;height:100%;object-fit:cover}
+.hero-photo .badge{position:absolute;left:-26px;bottom:38px;background:var(--cream);border-radius:18px;padding:14px 18px;box-shadow:0 18px 40px -12px rgba(60,35,20,.3);display:flex;gap:12px;align-items:center;max-width:250px}
+.hero-photo .badge i{width:42px;height:42px;border-radius:12px;background:#efe0d3;display:grid;place-items:center;font-style:normal;font-size:21px;flex:none}
+.hero-photo .badge b{display:block;font-size:14px}
+.hero-photo .badge small{color:var(--mut);font-size:12.5px;line-height:1.35;display:block}
+@media(max-width:860px){
+  .hero{padding:22px 0 50px}
+  .hero .wrap{grid-template-columns:1fr;gap:34px}
+  .hero-photo{max-width:440px;margin:0 auto;width:100%}
+  .hero-photo .badge{left:12px;bottom:16px}
+}
+
+/* seções */
+section{padding:84px 0}
+.sec-head{max-width:640px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(32px,4.4vw,48px);margin-top:12px}
+.sec-head p{color:var(--mut);font-size:17px;margin:14px 0 0}
+
+/* sobre */
+.sobre{background:var(--bg2)}
+.sobre .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.sobre .ph{border-radius:var(--r);overflow:hidden;aspect-ratio:5/4}
+.sobre .ph img{width:100%;height:100%;object-fit:cover}
+.sobre ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.sobre li{display:flex;gap:14px;align-items:flex-start}
+.sobre li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px;margin-top:1px}
+@media(max-width:860px){.sobre .wrap{grid-template-columns:1fr;gap:34px}}
+
+/* modalidades */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -24px rgba(60,35,20,.35)}
+.card .ph{aspect-ratio:4/3;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .ph img{transform:scale(1.05)}
+.card .bd{padding:24px 24px 28px}
+.card h3{font-size:25px;margin-bottom:10px}
+.card p{color:var(--mut);margin:0;font-size:15px}
+@media(max-width:900px){.cards{grid-template-columns:1fr;max-width:520px}}
+
+/* como funciona */
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:p}
+.passo{padding:30px 26px;border-radius:var(--r);background:var(--cream);border:1px solid var(--line);position:relative}
+.passo::before{counter-increment:p;content:"0" counter(p);font:600 44px/1 Fraunces,serif;color:#e4cbb9;display:block;margin-bottom:14px}
+.passo h3{font-size:21px;margin-bottom:8px}
+.passo p{margin:0;color:var(--mut);font-size:15px}
+@media(max-width:900px){.passos{grid-template-columns:1fr}}
+
+/* chamada */
+.cta-band{padding:0 0 84px}
+.cta-box{background:var(--tc);color:#fff;border-radius:32px;padding:56px 48px;display:grid;grid-template-columns:1.3fr auto;gap:30px;align-items:center;position:relative;overflow:hidden}
+.cta-box::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;border:44px solid rgba(255,255,255,.08)}
+.cta-box h2{font-size:clamp(30px,4vw,44px)}
+.cta-box p{margin:12px 0 0;color:#f8e3d8;font-size:17px}
+.cta-box .btn{position:relative;z-index:1}
+@media(max-width:760px){.cta-box{grid-template-columns:1fr;padding:40px 26px}}
+
+/* contato */
+.contato .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:stretch}
+.info{display:grid;gap:14px;align-content:start}
+.info a,.info div.it{display:flex;gap:16px;align-items:center;padding:18px 20px;border-radius:18px;background:var(--cream);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
+.info a:hover{border-color:var(--tc)}
+.info i{flex:none;width:44px;height:44px;border-radius:14px;background:#efe0d3;color:var(--tc2);display:grid;place-items:center;font-style:normal}
+.info i svg{width:21px;height:21px}
+.info b{display:block;font-size:15px}
+.info small{color:var(--mut);font-size:14px;word-break:break-word}
+.mapa{border-radius:var(--r);overflow:hidden;min-height:340px;background:var(--bg2);border:1px solid var(--line)}
+.mapa iframe{width:100%;height:100%;min-height:340px;border:0;display:block}
+@media(max-width:860px){.contato .wrap{grid-template-columns:1fr}}
+
+footer.site{padding:34px 0 40px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer.site .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* ===== apresentação do sistema ===== */
+.apres{background:var(--dark);color:#efe4d8;padding:96px 0 90px;position:relative;overflow:hidden}
+.apres::before{content:"";position:absolute;inset:-200px auto auto -200px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(181,96,63,.28),transparent 70%)}
+.apres .wrap{position:relative}
+.apres .sec-head p{color:#bcae9f}
+.apres .eyebrow{color:#f3b392}
+.apres h2{color:#fff}
+.vids{display:grid;gap:56px}
+.vid{display:grid;grid-template-columns:1.45fr 1fr;gap:42px;align-items:center}
+.vid:nth-child(even){grid-template-columns:1fr 1.45fr}
+.vid:nth-child(even) .player{order:2}
+.player{border-radius:18px;overflow:hidden;background:#000;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08);position:relative}
+.player video{width:100%;aspect-ratio:1280/760;object-fit:cover;background:#000}
+.vid .num{font:600 15px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#f3b392}
+.vid h3{font-size:clamp(26px,3vw,34px);color:#fff;margin:10px 0 14px}
+.vid p{margin:0 0 18px;color:#c8bbad}
+.vid ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.vid li{display:flex;gap:10px;font-size:15px;color:#e9ddd0}
+.vid li::before{content:"✓";color:#9fb07c;font-weight:800}
+@media(max-width:900px){.vid,.vid:nth-child(even){grid-template-columns:1fr;gap:22px}.vid:nth-child(even) .player{order:0}}
+.apres-cta{margin-top:70px;text-align:center;padding:44px 24px;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.apres-cta h3{font-size:clamp(26px,3.4vw,36px);color:#fff}
+.apres-cta p{color:#c8bbad;margin:12px auto 26px;max-width:36em}
+
+/* flutuante */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 28px rgba(0,0,0,.25);transition:transform .2s}
+.fab:hover{transform:scale(1.07)}
+.fab svg{width:30px;height:30px;color:#fff}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-zap" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.05-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.04 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.44-9.44 9.44m8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.65l6.04-1.58a11.34 11.34 0 0 0 5.43 1.38h.01c6.26 0 11.36-5.1 11.36-11.36 0-3.04-1.18-5.89-3.33-8.04"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="demo-bar">✨ Prévia criada pelo <b>PilatesGestão</b> para o Stúdio Renata Botan · <a href="#sistema">Ver como o sistema funciona ↓</a></div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio"><span class="logo-mark">RB</span><span><b>Stúdio Renata Botan</b><small>Pilates · Força</small></span></a>
+    <nav class="menu">
+      <a href="#sobre">O estúdio</a><a href="#modalidades">Modalidades</a><a href="#como">Como começar</a><a href="#contato">Contato</a><a href="#sistema">Sistema</a>
+    </nav>
+    <a class="btn btn-zap js-zap" href="#"><svg><use href="#i-zap"/></svg><span>Agendar aula</span></a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow">Pilates e Treinamento de Força · Colíder - MT</span>
+        <h1>Força, postura e <em>cuidado</em> em cada aula.</h1>
+        <p class="lead">Stúdio de atendimento personalizado em Treinamento de Força e Pilates, no Centro de Colíder. Aulas pensadas para o seu corpo, o seu ritmo e o seu objetivo.</p>
+        <div class="ctas">
+          <a class="btn btn-zap js-zap" href="#"><svg><use href="#i-zap"/></svg>Agendar pelo WhatsApp</a>
+          <a class="btn btn-ghost" href="#modalidades">Conhecer as aulas</a>
+        </div>
+        <div class="facts">
+          <span><svg><use href="#i-pin"/></svg>Tv. do Parecis, 89 · Centro</span>
+          <span><svg><use href="#i-user"/></svg>Atendimento personalizado</span>
+        </div>
+      </div>
+      <div class="hero-photo reveal">
+        <div class="main"><img src="img/hero.webp" alt="Aluna fazendo exercício no reformer de pilates" width="900" height="1125"></div>
+        <div class="badge"><i>🧘‍♀️</i><span><b>Aula com atenção total</b><small>Acompanhamento de perto em cada exercício</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sobre" id="sobre">
+    <div class="wrap">
+      <div class="ph reveal"><img src="img/estudio.webp" alt="Aparelhos de pilates do estúdio" loading="lazy" width="1200" height="960"></div>
+      <div class="reveal">
+        <span class="eyebrow">O estúdio</span>
+        <h2 style="font-size:clamp(32px,4.4vw,48px);margin-top:12px">Um espaço para cuidar de você, no seu tempo.</h2>
+        <p style="color:var(--mut);font-size:17px;margin:16px 0 0">No Stúdio Renata Botan o treino é feito sob medida. Pilates e Treinamento de Força se completam: um traz consciência corporal, controle e mobilidade, o outro traz força e resistência para o dia a dia.</p>
+        <ul>
+          <li><i>✓</i><span><b>Atendimento personalizado</b>: o treino é montado para você.</span></li>
+          <li><i>✓</i><span><b>Pilates e força no mesmo lugar</b>: equilíbrio entre mobilidade e força.</span></li>
+          <li><i>✓</i><span><b>No Centro de Colíder</b>: fácil de chegar, na Tv. do Parecis.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="modalidades">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Modalidades</span>
+        <h2>Escolha como você quer treinar</h2>
+        <p>Fale com a Renata pelo WhatsApp para montar o melhor plano para você.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <div class="ph"><img src="img/pilates.webp" alt="Pilates no reformer" loading="lazy" width="1000" height="667"></div>
+          <div class="bd"><h3>Pilates</h3><p>Exercícios nos aparelhos para fortalecer o centro do corpo, melhorar a postura, a flexibilidade e a consciência corporal.</p></div>
+        </article>
+        <article class="card reveal">
+          <div class="ph"><img src="img/forca.webp" alt="Treino com halteres" loading="lazy" width="1000" height="667"></div>
+          <div class="bd"><h3>Treinamento de Força</h3><p>Treino com pesos e acompanhamento de perto, para ganhar força e resistência com a técnica certa.</p></div>
+        </article>
+        <article class="card reveal">
+          <div class="ph"><img src="img/personal.webp" alt="Exercício acompanhado no reformer" loading="lazy" width="1000" height="667"></div>
+          <div class="bd"><h3>Atendimento personalizado</h3><p>Aulas pensadas para o seu objetivo e o seu momento, com atenção em cada movimento.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="como" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Como começar</span>
+        <h2>Três passos para a sua primeira aula</h2>
+      </div>
+      <div class="passos">
+        <div class="passo reveal"><h3>Chame no WhatsApp</h3><p>Conte o seu objetivo e se tem alguma dor ou restrição.</p></div>
+        <div class="passo reveal"><h3>Escolha o horário</h3><p>A Renata mostra os horários livres e reserva a sua aula.</p></div>
+        <div class="passo reveal"><h3>Venha treinar</h3><p>Use roupa confortável. O resto a gente prepara para você.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-band">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div><h2>Vamos começar?</h2><p>Mande uma mensagem e agende a sua aula no Stúdio Renata Botan.</p></div>
+        <a class="btn js-zap" style="background:#fff;color:var(--tc2)" href="#"><svg style="color:#25d366"><use href="#i-zap"/></svg>Falar com a Renata</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="contato" id="contato" style="padding-top:0">
+    <div class="wrap">
+      <div>
+        <div class="sec-head reveal" style="margin-bottom:28px">
+          <span class="eyebrow">Contato</span>
+          <h2>Venha nos visitar</h2>
+        </div>
+        <div class="info reveal">
+          <a class="js-zap" href="#"><i style="background:#dcf7e6;color:#128c4b"><svg><use href="#i-zap"/></svg></i><span><b>WhatsApp</b><small>(66) 99630-6429</small></span></a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Tv.+do+Parecis,+89+-+Centro,+Col%C3%ADder+-+MT" target="_blank" rel="noopener"><i><svg><use href="#i-pin"/></svg></i><span><b>Endereço</b><small>Tv. do Parecis, 89 - Centro, Colíder - MT, 78500-000</small></span></a>
+          <a href="mailto:leinerbotan@gmail.com"><i><svg><use href="#i-mail"/></svg></i><span><b>E-mail</b><small>leinerbotan@gmail.com</small></span></a>
+          <div class="it"><i><svg><use href="#i-clock"/></svg></i><span><b>Horários</b><small>Aulas com hora marcada. Consulte pelo WhatsApp.</small></span></div>
+        </div>
+      </div>
+      <div class="mapa reveal">
+        <iframe title="Mapa do Stúdio Renata Botan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Tv.+do+Parecis,+89+-+Centro,+Col%C3%ADder+-+MT&output=embed"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div class="wrap"><span>© Stúdio Renata Botan · Colíder - MT</span><span>Site e agenda por <b>PilatesGestão</b></span></div>
+  </footer>
+
+  <!-- ===== Apresentação do sistema ===== -->
+  <section class="apres" id="sistema">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Para a Renata · PilatesGestão</span>
+        <h2>Este site vem junto com um sistema para organizar o seu estúdio.</h2>
+        <p>Veja nos vídeos abaixo como fica o dia a dia: agenda das aulas, cadastro de serviços e horários e um assistente que responde as alunas no WhatsApp.</p>
+      </div>
+
+      <div class="vids">
+        <div class="vid reveal">
+          <div class="player"><video controls playsinline preload="none" poster="video/servico-horarios-agendamento-demo.jpg"><source src="video/servico-horarios-agendamento-demo.mp4" type="video/mp4"></video></div>
+          <div>
+            <span class="num">Vídeo 1 · 1min40</span>
+            <h3>Aulas, horários e agendamento</h3>
+            <p>Cadastre um tipo de aula, defina os dias e horários e agende a aluna em poucos toques.</p>
+            <ul><li>Cada aula com descrição, valor e duração</li><li>Vários horários no mesmo dia</li><li>Agendar é só tocar em “+ aluno” no horário</li></ul>
+          </div>
+        </div>
+
+        <div class="vid reveal">
+          <div class="player"><video controls playsinline preload="none" poster="video/agenda-unidades-demo.jpg"><source src="video/agenda-unidades-demo.mp4" type="video/mp4"></video></div>
+          <div>
+            <span class="num">Vídeo 2 · 1min50</span>
+            <h3>Agenda do dia</h3>
+            <p>Todas as aulas do dia numa tela só, com o nome das alunas e quantas vagas sobram em cada horário.</p>
+            <ul><li>Limite de alunas por horário: a turma cheia fica marcada</li><li>Os dias da semana mostram quantos alunos tem em cada dia</li><li>Funciona também no celular</li></ul>
+          </div>
+        </div>
+
+        <div class="vid reveal">
+          <div class="player"><video controls playsinline preload="none" poster="video/servico-e-assistente-demo.jpg"><source src="video/servico-e-assistente-demo.mp4" type="video/mp4"></video></div>
+          <div>
+            <span class="num">Vídeo 3 · 1min40</span>
+            <h3>Assistente que responde no WhatsApp</h3>
+            <p>Você ensina o assistente sobre o estúdio e ele responde as dúvidas das alunas do jeito que você explicou.</p>
+            <ul><li>Responde sobre aulas, valores e horários</li><li>Já conhece os serviços que você cadastrou</li><li>Teste a conversa antes de ligar</li></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="apres-cta reveal">
+        <h3>Quer ver isso funcionando no seu estúdio?</h3>
+        <p>A gente deixa o site no ar com as suas fotos e monta a sua agenda com as suas aulas e horários.</p>
+        <a class="btn btn-tc" href="https://pilatesgestao.com.br/" target="_blank" rel="noopener">Conhecer o PilatesGestão</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<a class="fab js-zap" href="#" aria-label="Falar no WhatsApp"><svg><use href="#i-zap"/></svg></a>
+
+<script>
+(function(){
+  var FONE = "5566996306429";
+  var MSG = "Olá, Renata! Vi o site do Stúdio e quero agendar uma aula.";
+  var link = "https://wa.me/" + FONE + "?text=" + encodeURIComponent(MSG);
+  document.querySelectorAll(".js-zap").forEach(function(a){ a.href = link; a.target = "_blank"; a.rel = "noopener"; });
+
+  var top = document.getElementById("top");
+  addEventListener("scroll", function(){ top.classList.toggle("scrolled", scrollY > 10); }, {passive:true});
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold:.12});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else { document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); }); }
+
+  // Só um vídeo tocando por vez.
+  var vids = document.querySelectorAll("video");
+  vids.forEach(function(v){ v.addEventListener("play", function(){ vids.forEach(function(o){ if (o !== v) o.pause(); }); }); });
+})();
+</script>
+</body>
+</html>

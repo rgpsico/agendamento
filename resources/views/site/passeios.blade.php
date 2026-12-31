@@ -540,6 +540,7 @@
             <p id="svm-d"></p>
             <div class="chips" id="svm-chips"></div>
             <div class="svm__cta">
+                <a class="btn btn--gold" id="svm-book" href="{{ url('/site/' . $site->slug . '/reservar') }}" data-base="{{ url('/site/' . $site->slug . '/reservar') }}" data-i18n="book_now" style="display:none">Reservar agora</a>
                 @if($zapBase)<a class="btn btn--zap" id="svm-wa" href="#" target="_blank" rel="noopener"><svg><use href="#i-zap"/></svg><span data-i18n="btn_whats">Falar pelo WhatsApp</span></a>@endif
                 <a class="btn btn--ocean" id="svm-form" href="#contato" data-i18n="f_send">Quero saber mais</a>
             </div>
@@ -626,7 +627,7 @@
     pt: { skip:'Ir para o conteúdo', ask:'Olá! Quero saber mais sobre o passeio: {t}', tours_other_eyebrow:'Também organizamos', tours_other_title:'Outros passeios no Rio', photo:'Foto', nav_home:'Início', nav_tours:'Passeios', nav_gallery:'Galeria', nav_about:'Sobre nós', nav_reviews:'Avaliações', nav_contact:'Contato',
       hero_title:'Viva experiências que você nunca vai esquecer.', hero_sub:'Descubra passeios, praias e experiências incríveis e encontre a aventura perfeita para sua viagem.',
       btn_explore:'Explorar passeios', btn_whats:'Falar pelo WhatsApp', trust1:'Atendimento rápido', trust2:'Reserva fácil', trust3:'Suporte durante sua experiência',
-      tours_eyebrow:'Passeios', tours_title:'Experiências que você vai amar', duration:'Duração', from:'a partir de', view_exp:'Ver experiência',
+      book:'Reservar', book_now:'Reservar agora', tours_eyebrow:'Passeios', tours_title:'Experiências que você vai amar', duration:'Duração', from:'a partir de', view_exp:'Ver experiência',
       gal_eyebrow:'Galeria', gal_title:'Momentos inesquecíveis', gal_cta:'Ver galeria completa',  why_eyebrow:'Por que escolher a gente', why_title:'Viaje com tranquilidade',
       why1_t:'Experiências selecionadas', why1_d:'Passeios escolhidos com cuidado para você aproveitar o melhor do Rio.',
       why2_t:'Reserva segura', why2_d:'Você combina tudo direto com a gente, com clareza sobre data e valor.',
@@ -646,7 +647,7 @@
     en: { skip:'Skip to content', ask:'Hello! I would like to know more about: {t}', tours_other_eyebrow:'We also arrange', tours_other_title:'More ways to see Rio', photo:'Photo', nav_home:'Home', nav_tours:'Tours', nav_gallery:'Gallery', nav_about:'About us', nav_reviews:'Reviews', nav_contact:'Contact',
       hero_title:'Live experiences you will never forget.', hero_sub:'Discover tours, beaches and amazing experiences and find the perfect adventure for your trip.',
       btn_explore:'Explore tours', btn_whats:'Chat on WhatsApp', trust1:'Fast response', trust2:'Easy booking', trust3:'Support during your experience',
-      tours_eyebrow:'Tours', tours_title:'Experiences you will love', duration:'Duration', from:'from', view_exp:'View experience',
+      book:'Book', book_now:'Book now', tours_eyebrow:'Tours', tours_title:'Experiences you will love', duration:'Duration', from:'from', view_exp:'View experience',
       gal_eyebrow:'Gallery', gal_title:'Unforgettable moments', gal_cta:'See the full gallery',  why_eyebrow:'Why choose us', why_title:'Travel with peace of mind',
       why1_t:'Selected experiences', why1_d:'Tours chosen with care so you can enjoy the best of Rio.',
       why2_t:'Safe booking', why2_d:'You arrange everything directly with us, with clear date and price.',
@@ -666,7 +667,7 @@
     es: { skip:'Ir al contenido', ask:'¡Hola! Quisiera saber más sobre: {t}', tours_other_eyebrow:'También organizamos', tours_other_title:'Más formas de conocer Río', photo:'Foto', nav_home:'Inicio', nav_tours:'Paseos', nav_gallery:'Galería', nav_about:'Sobre nosotros', nav_reviews:'Opiniones', nav_contact:'Contacto',
       hero_title:'Vive experiencias que nunca vas a olvidar.', hero_sub:'Descubre paseos, playas y experiencias increíbles y encuentra la aventura perfecta para tu viaje.',
       btn_explore:'Explorar paseos', btn_whats:'Hablar por WhatsApp', trust1:'Atención rápida', trust2:'Reserva fácil', trust3:'Soporte durante tu experiencia',
-      tours_eyebrow:'Paseos', tours_title:'Experiencias que vas a amar', duration:'Duración', from:'desde', view_exp:'Ver experiencia',
+      book:'Reservar', book_now:'Reservar ahora', tours_eyebrow:'Paseos', tours_title:'Experiencias que vas a amar', duration:'Duración', from:'desde', view_exp:'Ver experiencia',
       gal_eyebrow:'Galería', gal_title:'Momentos inolvidables', gal_cta:'Ver la galería completa',  why_eyebrow:'Por qué elegirnos', why_title:'Viaja con tranquilidad',
       why1_t:'Experiencias seleccionadas', why1_d:'Paseos elegidos con cuidado para que disfrutes lo mejor de Río.',
       why2_t:'Reserva segura', why2_d:'Acuerdas todo directamente con nosotros, con claridad en fecha y precio.',
@@ -686,7 +687,7 @@
     it: { skip:'Vai al contenuto', ask:'Ciao! Vorrei saperne di più su: {t}', tours_other_eyebrow:'Organizziamo anche', tours_other_title:'Altri modi per scoprire Rio', photo:'Foto', nav_home:'Home', nav_tours:'Tour', nav_gallery:'Galleria', nav_about:'Chi siamo', nav_reviews:'Recensioni', nav_contact:'Contatti',
       hero_title:'Vivi esperienze che non dimenticherai mai.', hero_sub:'Scopri tour, spiagge ed esperienze incredibili e trova l’avventura perfetta per il tuo viaggio.',
       btn_explore:'Esplora i tour', btn_whats:'Scrivici su WhatsApp', trust1:'Risposta rapida', trust2:'Prenotazione facile', trust3:'Assistenza durante la tua esperienza',
-      tours_eyebrow:'Tour', tours_title:'Esperienze che amerai', duration:'Durata', from:'da', view_exp:'Vedi l’esperienza',
+      book:'Prenota', book_now:'Prenota ora', tours_eyebrow:'Tour', tours_title:'Esperienze che amerai', duration:'Durata', from:'da', view_exp:'Vedi l’esperienza',
       gal_eyebrow:'Galleria', gal_title:'Momenti indimenticabili', gal_cta:'Vedi la galleria completa',  why_eyebrow:'Perché sceglierci', why_title:'Viaggia con serenità',
       why1_t:'Esperienze selezionate', why1_d:'Tour scelti con cura per vivere il meglio di Rio.',
       why2_t:'Prenotazione sicura', why2_d:'Organizzi tutto direttamente con noi, con date e prezzi chiari.',
@@ -765,6 +766,7 @@
     if (m.dur) { var a = document.createElement('span'); a.className = 'chip'; a.textContent = t.duration + ': ' + m.dur; chips.appendChild(a); }
     if (m.p > 0) { var b = document.createElement('span'); b.className = 'chip'; b.textContent = t.from + ' R$ ' + m.p.toFixed(2).replace('.', ','); chips.appendChild(b); }
     var wa = $('#svm-wa'); if (wa) wa.href = 'https://wa.me/' + zap + '?text=' + encodeURIComponent(t.ask.replace('{t}', title));
+    var bk = $('#svm-book'); if (bk) { bk.style.display = /^\d+$/.test(String(svId)) ? '' : 'none'; bk.href = bk.dataset.base + '?passeio=' + svId; }
     var fm = $('#svm-form'); fm.dataset.tour = ((window.SV || {})[svId] || {}).pt ? window.SV[svId].pt.t : title;
   }
   function svShow(i) {

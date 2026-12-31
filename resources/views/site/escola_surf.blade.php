@@ -769,7 +769,7 @@ footer{background:var(--bg)}
           Técnica, segurança, condições do mar, destinos e histórias de quem vive o surf de verdade.
           Conteúdo novo toda semana.
         </p>
-        <a href="{{ route('site.blog.index') }}"
+        <a href="{{ route('site.blog.index', ['site_id' => $site->id]) }}"
            class="btn btn-ghost" style="margin-top:18px;display:inline-flex">
           Ver todos os artigos
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:6px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -784,14 +784,14 @@ footer{background:var(--bg)}
         "@context": "https://schema.org",
         "@type": "Blog",
         "name": "{{ $nomeEscola }} — Blog",
-        "url": "{{ request()->getSchemeAndHttpHost() }}/blog",
+        "url": "{{ route('site.blog.index', ['site_id' => $site->id]) }}",
         "blogPost": [
           @foreach($artigos as $i => $a)
           {
             "@type": "BlogPosting",
             "headline": "{{ addslashes($a->titulo) }}",
             "description": "{{ addslashes($a->resumo ?? '') }}",
-            "url": "{{ request()->getSchemeAndHttpHost() }}/blog/{{ $a->slug }}",
+            "url": "{{ route('site.blog.show', [$a->slug, 'site_id' => $site->id]) }}",
             "datePublished": "{{ $a->publicado_em?->toIso8601String() }}",
             "dateModified":  "{{ $a->updated_at->toIso8601String() }}",
             "author": {"@type":"Organization","name":"{{ $nomeEscola }}"},
@@ -811,7 +811,7 @@ footer{background:var(--bg)}
         @foreach($artigos as $artigo)
         <article class="blog-card {{ $loop->first ? 'blog-card--featured' : '' }}"
                  itemscope itemtype="https://schema.org/BlogPosting">
-          <a href="{{ route('site.blog.show', $artigo->slug) }}" class="thumb" aria-label="{{ $artigo->titulo }}">
+          <a href="{{ route('site.blog.show', [$artigo->slug, 'site_id' => $site->id]) }}" class="thumb" aria-label="{{ $artigo->titulo }}">
             @if($artigo->imagem_capa)
               <img src="{{ request()->getSchemeAndHttpHost() }}/storage/{{ $artigo->imagem_capa }}"
                    alt="{{ $artigo->titulo }}" itemprop="image" loading="lazy">
@@ -829,12 +829,12 @@ footer{background:var(--bg)}
               @endif
             </div>
             <h3 itemprop="headline">
-              <a href="{{ route('site.blog.show', $artigo->slug) }}">{{ $artigo->titulo }}</a>
+              <a href="{{ route('site.blog.show', [$artigo->slug, 'site_id' => $site->id]) }}">{{ $artigo->titulo }}</a>
             </h3>
             @if($artigo->resumo)
               <p itemprop="description">{{ $artigo->resumo }}</p>
             @endif
-            <a href="{{ route('site.blog.show', $artigo->slug) }}" class="read">
+            <a href="{{ route('site.blog.show', [$artigo->slug, 'site_id' => $site->id]) }}" class="read">
               Ler artigo
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
@@ -847,7 +847,7 @@ footer{background:var(--bg)}
       {{-- Sem artigos: exibe CTA para criar --}}
       <div class="blog-empty">
         <p>Em breve novos artigos sobre surf, técnica e segurança no mar.</p>
-        <p style="margin-top:8px"><a href="{{ route('site.blog.index') }}">Acompanhe o blog →</a></p>
+        <p style="margin-top:8px"><a href="{{ route('site.blog.index', ['site_id' => $site->id]) }}">Acompanhe o blog →</a></p>
       </div>
     @endif
   </div>

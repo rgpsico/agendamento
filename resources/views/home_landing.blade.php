@@ -598,6 +598,7 @@
             .cta-extra { display: none; }
         }
     </style>
+@include('partials.ga')
 </head>
 <body>
 
@@ -630,7 +631,7 @@
         </div>
         <div class="d-flex align-items-center gap-2">
             <a href="{{ route('home.login') }}" class="btn-nav-login text-decoration-none">Entrar</a>
-            <a href="{{ route('home.registerAluno') }}" class="btn-nav-cta text-decoration-none">Começar<span class="cta-extra"> grátis</span></a>
+            <a href="{{ route('funil.comecar') }}" class="btn-nav-cta text-decoration-none">Começar<span class="cta-extra"> grátis</span></a>
         </div>
     </div>
 </nav>
@@ -648,7 +649,7 @@
                     Agenda de aparelho e solo, mensalidades automáticas no Pix e cartão, controle de alunos e instrutores — tudo num único sistema feito sob medida pra estúdios de Pilates.
                 </p>
                 <div class="hero-btns">
-                    <a href="{{ route('home.registerAluno') }}" class="btn-hero-primary text-decoration-none">
+                    <a href="{{ route('funil.comecar') }}" class="btn-hero-primary text-decoration-none">
                         <i class="fa-solid fa-rocket me-2"></i> Testar 14 dias grátis
                     </a>
                     <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_demo }}" target="_blank" rel="noopener" class="btn-hero-outline text-decoration-none">
@@ -998,7 +999,7 @@
                     <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Módulo financeiro</div>
                     <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Chatbot com IA</div>
                     <div class="price-feature disabled"><i class="fa-solid fa-xmark text-danger"></i> Domínio personalizado</div>
-                    <a href="{{ route('home.registerAluno') }}" class="btn-price-outline">Criar conta grátis</a>
+                    <a href="{{ route('home.registerProf') }}" class="btn-price-outline">Criar conta grátis</a>
                 </div>
             </div>
             <div class="col-md-4">
@@ -1015,7 +1016,7 @@
                     <div class="price-feature"><i class="fa-solid fa-check"></i> Módulo financeiro completo</div>
                     <div class="price-feature"><i class="fa-solid fa-check"></i> Mensalidade automática</div>
                     <div class="price-feature disabled" style="color:rgba(255,255,255,0.4);"><i class="fa-solid fa-xmark"></i> Chatbot com IA</div>
-                    <a href="{{ route('home.registerAluno') }}" class="btn-price-primary">Testar 14 dias grátis</a>
+                    <a href="{{ route('funil.comecar') }}" class="btn-price-primary">Testar 14 dias grátis</a>
                 </div>
             </div>
             <div class="col-md-4">
@@ -1043,7 +1044,7 @@
         <h2>Pronto pra deixar a planilha pra trás?</h2>
         <p>Teste 14 dias grátis ou agende uma demonstração de 20 minutos. Sem cartão de crédito, sem compromisso.</p>
         <div class="d-inline-flex flex-wrap justify-content-center align-items-center">
-            <a href="{{ route('home.registerAluno') }}" class="btn-cta-white">
+            <a href="{{ route('funil.comecar') }}" class="btn-cta-white">
                 <i class="fa-solid fa-rocket me-2"></i> Começar grátis
             </a>
             <a href="https://wa.me/{{ $whatsapp_numero }}?text={{ $whatsapp_msg_demo }}" target="_blank" rel="noopener" class="btn-cta-wpp">
@@ -1131,6 +1132,10 @@
             }
         });
     });
+</script>
+<script>
+  // Leva a origem da campanha (utm) para o formulário do teste grátis
+  if (location.search) document.querySelectorAll('a[href$="/comecar"]').forEach(function (a) { a.href += location.search; });
 </script>
 </body>
 </html>

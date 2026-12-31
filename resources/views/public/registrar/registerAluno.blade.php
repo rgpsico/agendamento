@@ -32,11 +32,11 @@
 									@csrf
 									<input type="hidden" class="form-control" name="tipo_usuario" value="Aluno">
 									<div class="form-group form-focus">
-										<input type="text" class="form-control floating" name="nome" value="roger">
+										<input type="text" class="form-control floating" name="nome" value="{{ old('nome') }}">
 										<label class="focus-label">Nome</label>
 									</div>
 									<div class="form-group form-focus">
-										<input type="text" name="email" class="form-control floating" value="rgyr2010@hotmail.com">
+										<input type="text" name="email" class="form-control floating" value="{{ old('email') }}">
 										<label class="focus-label">E-mail</label>
 									</div>
 									<div class="form-group form-focus">

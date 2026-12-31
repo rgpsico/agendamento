@@ -28,3 +28,13 @@ yarn-error.log
 !public/admin/img/country/*.jpg
 !public/admin/img/country/*.jpeg
 !public/admin/img/country/*.gif
+!public/surfgestao/*.jpg
+!public/surfgestao/*.png
+!public/rjpasseios/img/*.jpg
+
+# Dados privados (custos de fornecedor), cópias locais e dependências
+/database/privado
+.env.*bak*
+.env.bak*
+*.save
+/socket-server/node_modules

@@ -23,6 +23,14 @@ return [
      * Além do dono da empresa, esses e-mails também recebem cada contato do site.
      * Os endereços ficam no .env (fora do git), separados por vírgula.
      */
+    /*
+     * Preço por pessoa usado só no modo demonstração do checkout (/reservar?demo=1), por id do site e do passeio.
+     * Não aparece no site público nem cobra nada: serve para mostrar o fluxo até a tela de pagamento.
+     */
+    'reserva_demo_precos' => [
+        11 => [7 => 150, 8 => 350, 9 => 120, 10 => 130, 11 => 250, 12 => 220, 13 => 900, 26 => 160], // Rio by Jeff
+    ],
+
     'copia_contato' => [
         11 => array_filter(array_map('trim', explode(',', (string) env('SITE_RIOBYJEFF_COPIA_CONTATO', '')))), // Rio by Jeff
     ],

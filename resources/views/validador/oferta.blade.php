@@ -1,10 +1,11 @@
+@php($f = \App\Support\IdiomaFunil::textos())
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ $f['html'] }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Seu teste grátis — {{ $marca }}</title>
+  <title>{{ $f['oferta_titulo'] }} — {{ $marca }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,34 +34,33 @@
     .btn { width: 100%; margin-top: 18px; min-height: 54px; border: none; border-radius: 14px; background: var(--a); color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
     .nota { text-align: center; color: var(--soft); font-size: .78rem; margin-top: 12px; }
   </style>
+@include('partials.ga', ['gaEvento' => 'generate_lead'])
 </head>
 <body>
   <main class="card">
     <div class="brand">@if($logo)<img src="{{ $logo }}" alt="{{ $marca }}">@else<span class="emoji">{{ $emoji }}</span>@endif<span>{{ $marca }}</span></div>
 
-    <h1>Pronto{{ $q->nome ? ', ' . e(strtok($q->nome, ' ')) : '' }}! Seu teste grátis está liberado.</h1>
+    <h1>{{ $f['pronto'] }}{{ $q->nome ? ', ' . e(strtok($q->nome, ' ')) : '' }}! {{ $f['liberado'] }}</h1>
     <p class="lead">
-      Com o que você me contou, o plano abaixo atende o seu negócio
-      @if($q->nicho && $q->nicho !== 'outro') de <strong>{{ strtolower($q->nichoRotulo()) }}</strong>@endif.
+      {{ $f['atende'] }}
+      @if($q->nicho && $q->nicho !== 'outro') {{ $f['de'] }} <strong>{{ mb_strtolower($f['nichos'][$q->nicho] ?? $q->nichoRotulo()) }}</strong>@endif.
       @if($q->nivel_digital === 'basico')
-        Como você está começando no digital, <strong>eu mesmo vou te ajudar a montar tudo</strong> nos primeiros dias.
+        {{ $f['basico_1'] }} <strong>{{ $f['basico_2'] }}</strong> {{ $f['basico_3'] }}
       @elseif($q->nivel_digital === 'intermediario')
-        Dá pra começar sozinho(a), e se travar em algum ponto é só me chamar.
+        {{ $f['intermediario'] }}
       @else
-        Pelo seu perfil, você deve começar sozinho(a) em poucos minutos.
+        {{ $f['avancado'] }}
       @endif
     </p>
 
     <div class="plano">
-      <span class="selo">{{ $dias }} dias grátis</span>
-      <div class="nome">Plano {{ $plano['nome'] }}</div>
-      <div class="preco">R$ {{ number_format($plano['valor'], 0, ',', '.') }}<small>/mês depois do teste</small></div>
+      <span class="selo">{{ $dias }} {{ $f['dias_gratis'] }}</span>
+      <div class="nome">{{ $f['plano'] }} {{ $f['plano_nome'] ?? $plano['nome'] }}</div>
+      <div class="preco">R$ {{ number_format($plano['valor'], 0, ',', '.') }}<small>{{ $f['por_mes'] }}</small></div>
       <ul>
-        <li>Agenda online e reservas pelo celular</li>
-        <li>Cadastro de clientes e financeiro completo</li>
-        <li>Site próprio e domínio personalizado</li>
-        <li>Cobrança automática dos seus clientes</li>
-        <li>Sem fidelidade: cancele quando quiser</li>
+@foreach($f['itens'] as $item)
+        <li>{{ $item }}</li>
+@endforeach
       </ul>
     </div>
 
@@ -68,15 +68,15 @@
 
     <form method="POST" action="{{ route('validador.teste', $q->token) }}">
       @csrf
-      <label for="negocio">Nome do seu negócio</label>
-      <input id="negocio" name="negocio" type="text" maxlength="120" required value="{{ old('negocio') }}" placeholder="Ex: Passeios do Zé">
-      <label for="email">Seu melhor e-mail (será seu login)</label>
-      <input id="email" name="email" type="email" maxlength="150" required value="{{ old('email') }}" autocomplete="email" placeholder="voce@email.com">
-      <label for="senha">Crie uma senha</label>
-      <input id="senha" name="senha" type="password" minlength="6" maxlength="100" required autocomplete="new-password" placeholder="Mínimo 6 caracteres">
-      <button class="btn" type="submit">Começar meu teste grátis</button>
+      <label for="negocio">{{ $f['negocio'] }}</label>
+      <input id="negocio" name="negocio" type="text" maxlength="120" required value="{{ old('negocio') }}" placeholder="{{ $f['negocio_ex'] }}">
+      <label for="email">{{ $f['email'] }}</label>
+      <input id="email" name="email" type="email" maxlength="150" required value="{{ old('email') }}" autocomplete="email" placeholder="{{ $f['email_ex'] }}">
+      <label for="senha">{{ $f['senha'] }}</label>
+      <input id="senha" name="senha" type="password" minlength="6" maxlength="100" required autocomplete="new-password" placeholder="{{ $f['senha_ex'] }}">
+      <button class="btn" type="submit">{{ $f['comecar'] }}</button>
     </form>
-    <p class="nota">Você só paga depois dos {{ $dias }} dias, se quiser continuar.</p>
+    <p class="nota">{{ str_replace(':n', $dias, $f['nota']) }}@if($f['aviso'])<br>{{ $f['aviso'] }}@endif</p>
   </main>
   @include('validador._pixel', ['pixelEvento' => 'ViewContent'])
 </body>

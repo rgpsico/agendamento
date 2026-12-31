@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LeadQualificacao;
 use App\Services\FunilService;
+use App\Support\IdiomaFunil;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,6 +14,8 @@ class FunilController extends Controller
     /** Entrada pública: cria o registro sozinho (guardando a origem da campanha) e abre o formulário. */
     public function comecar(Request $request)
     {
+        IdiomaFunil::lembrar($request->query('lang'));
+
         $q = LeadQualificacao::create([
             'utm_source'   => mb_substr((string) $request->query('utm_source'), 0, 100) ?: null,
             'utm_medium'   => mb_substr((string) $request->query('utm_medium'), 0, 100) ?: null,
@@ -60,10 +63,7 @@ class FunilController extends Controller
             'negocio' => 'required|string|max:120',
             'email'   => 'required|email|max:150|unique:usuarios,email',
             'senha'   => 'required|string|min:6|max:100',
-        ], [
-            'email.unique' => 'Esse e-mail já tem conta. Entre pelo login.',
-            'senha.min'    => 'A senha precisa de pelo menos 6 caracteres.',
-        ]);
+        ], IdiomaFunil::textos()['validacao']);
 
         $user = $funil->iniciarTeste($q, $data['negocio'], $data['email'], $data['senha']);
         Auth::login($user);

@@ -1,17 +1,18 @@
 @php
+    $f = \App\Support\IdiomaFunil::textos();
     $nichosJs = [];
     foreach (\App\Models\LeadQualificacao::NICHOS as $chave => $n) {
-        $nichosJs[] = ['v' => $chave, 't' => $n['rotulo'], 'e' => $n['emoji']];
+        $nichosJs[] = ['v' => $chave, 't' => $f['nichos'][$chave] ?? $n['rotulo'], 'e' => $n['emoji']];
     }
 @endphp
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ $f['html'] }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Conta um pouco sobre você — {{ $marca }}</title>
+  <title>{{ $f['titulo'] }} — {{ $marca }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -68,6 +69,7 @@
     .done .big { font-size: 3rem; }
     [hidden] { display: none !important; }
   </style>
+@include('partials.ga')
 </head>
 <body>
   <main class="card">
@@ -78,11 +80,11 @@
 
     <div class="welcome" id="welcome">
       <div class="wave">👋</div>
-      <h1 id="welcomeTitle">Olá!</h1>
-      <p>Que bom ter você por aqui. Pra eu te conhecer melhor e te atender do jeito certo, preciso de algumas respostas rápidas sobre você e o seu negócio.</p>
-      <p>É simples, não tem resposta certa ou errada.</p>
-      <span class="tempo" id="welcomeTempo">⏱️ Leva cerca de 1 minuto</span>
-      <div class="nav"><button type="button" class="btn btn-main" id="start">Vamos começar</button></div>
+      <h1 id="welcomeTitle">{{ $f['ola'] }}!</h1>
+      <p>{{ $f['intro'] }}</p>
+      <p>{{ $f['simples'] }}</p>
+      <span class="tempo" id="welcomeTempo">⏱️ {{ $f['tempo'] }}</span>
+      <div class="nav"><button type="button" class="btn btn-main" id="start">{{ $f['vamos'] }}</button></div>
     </div>
 
     <div id="wizard" hidden>
@@ -91,48 +93,38 @@
       <div id="step"></div>
       <p class="err" id="err" role="alert"></p>
       <div class="nav">
-        <button type="button" class="btn btn-ghost" id="back" hidden>← Voltar</button>
-        <button type="button" class="btn btn-main" id="next">Continuar</button>
+        <button type="button" class="btn btn-ghost" id="back" hidden>← {{ $f['voltar'] }}</button>
+        <button type="button" class="btn btn-main" id="next">{{ $f['continuar'] }}</button>
       </div>
     </div>
 
     <div class="done" id="done" hidden>
       <div class="big">🎉</div>
-      <h1>Obrigado!</h1>
-      <p class="hint">Recebi suas respostas. Já estou montando a sua oferta…</p>
+      <h1>{{ $f['obrigado_ex'] ?? $f['obrigado'] . '!' }}</h1>
+      <p class="hint">{{ $f['recebi'] }}</p>
     </div>
   </main>
 
 <script>
   const NICHOS = @json($nichosJs);
-  const GOOGLE = [
-    {v:'sim', t:'Sim, já tenho', e:'✅'},
-    {v:'nao', t:'Não tenho', e:'❌'},
-    {v:'nao_sei', t:'Não sei o que é', e:'🤔', s:'Sem problema, eu te explico.'},
-  ];
-  const CAMPANHA = [
-    {v:'nunca', t:'Nunca fiz', e:'🙂', s:'Nunca anunciei na internet.'},
-    {v:'sozinho', t:'Já fiz por conta própria', e:'🛠️', s:'Impulsionei post ou criei anúncio sozinho(a).'},
-    {v:'agencia', t:'Já contratei alguém', e:'🤝', s:'Agência ou profissional de tráfego.'},
-    {v:'sempre', t:'Faço campanha sempre', e:'🚀'},
-  ];
-  const NIVEL = [
-    {v:'basico', t:'Só o básico', e:'📱', s:'Uso WhatsApp e redes pessoais, mexo pouco com computador.'},
-    {v:'intermediario', t:'Me viro bem', e:'💻', s:'Tenho Instagram da empresa e posto de vez em quando.'},
-    {v:'avancado', t:'Sou bem ativo(a) digitalmente', e:'⚡', s:'Uso anúncios, métricas e várias ferramentas.'},
-  ];
+  const T = @json($f);
+  const PT = @json($f['html'] === 'pt-BR');
+  const opcoes = (textos, emojis) => Object.entries(emojis).map(([v, e]) => ({v, e, t: textos[v][0], s: textos[v][1]}));
+  const GOOGLE = opcoes(T.google, {sim: '✅', nao: '❌', nao_sei: '🤔'});
+  const CAMPANHA = opcoes(T.campanha, {nunca: '🙂', sozinho: '🛠️', agencia: '🤝', sempre: '🚀'});
+  const NIVEL = opcoes(T.nivel, {basico: '📱', intermediario: '💻', avancado: '⚡'});
 
   const STEPS = [
-    {k:'nome', type:'text', q:'Qual é o seu nome?', hint:'Como posso te chamar?', ph:'Seu nome', req:true, auto:'name'},
-    {k:'cidade', type:'text', q:'De onde você é?', hint:'Cidade e estado.', ph:'Ex: Rio de Janeiro, RJ', req:true, auto:'address-level2'},
-    {k:'nicho', type:'choice', q:'Qual é o nicho da sua empresa?', opts:NICHOS},
-    {k:'nicho_outro', type:'text', q:'Qual é o seu nicho?', ph:'Ex: Fotografia, Academia…', req:true, onlyIf:a => a.nicho === 'outro'},
-    {k:'tem_google_meu_negocio', type:'choice', q:'Você já tem o Google Meu Negócio?', hint:'É o perfil da empresa que aparece no Google e no Maps.', opts:GOOGLE},
-    {k:'ja_fez_campanha', type:'choice', q:'Você já fez alguma campanha de anúncio?', hint:'No Instagram, Facebook ou Google.', opts:CAMPANHA},
-    {k:'nivel_digital', type:'choice', q:'Como você se considera no digital?', hint:'Pode ser sincero(a), isso me ajuda a te atender melhor.', opts:NIVEL},
-    {k:'whatsapp', type:'tel', q:'Qual é o seu WhatsApp?', hint:'Opcional, só pra eu te chamar se precisar.', ph:'(21) 99999-9999', req:false, auto:'tel'},
-    {k:'sobre_negocio', type:'textarea', q:'Me fale um pouco do seu negócio', hint:'Escreva do seu jeito: o que você faz, quantos clientes atende por mês e o que mais te atrapalha hoje.', ph:'Ex: Faço passeio de barco em Paraty, atendo uns 40 clientes por mês pelo WhatsApp e perco muita reserva por demorar a responder…', req:true, min:10},
-  ];
+    {k:'nome', type:'text', req:true, auto:'name'},
+    {k:'cidade', type:'text', req:true, auto:'address-level2'},
+    {k:'nicho', type:'choice', opts:NICHOS},
+    {k:'nicho_outro', type:'text', req:true, onlyIf:a => a.nicho === 'outro'},
+    {k:'tem_google_meu_negocio', type:'choice', opts:GOOGLE},
+    {k:'ja_fez_campanha', type:'choice', opts:CAMPANHA},
+    {k:'nivel_digital', type:'choice', opts:NIVEL},
+    {k:'whatsapp', type:'tel', req:false, auto:'tel'},
+    {k:'sobre_negocio', type:'textarea', req:true, min:10},
+  ].map(s => { const [q, hint, ph] = T.perguntas[s.k]; return {...s, q, hint, ph}; });
 
   const answers = {
     nome: @json($nome ?? ''),
@@ -146,10 +138,10 @@
   function render() {
     const list = visibles();
     const s = list[idx];
-    $('count').textContent = `Pergunta ${idx + 1} de ${list.length}`;
+    $('count').textContent = T.contador.replace(':i', idx + 1).replace(':n', list.length);
     $('bar').style.width = ((idx + 1) / list.length * 100) + '%';
     $('back').hidden = idx === 0;
-    $('next').textContent = idx === list.length - 1 ? 'Enviar' : 'Continuar';
+    $('next').textContent = idx === list.length - 1 ? T.enviar : T.continuar;
     $('next').hidden = s.type === 'choice';
     $('err').textContent = '';
 
@@ -172,6 +164,7 @@
   }
 
   function maskTel() {
+    if (!PT || this.value.trim().startsWith('+')) { this.value = this.value.replace(/[^\d+() -]/g, ''); return; }
     let v = this.value.replace(/\D/g, '').slice(0, 11);
     if (v.length > 6) v = v.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
     else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
@@ -184,29 +177,29 @@
     const s = list[idx];
     if (!fromChoice && s.type !== 'choice') {
       const val = ($('f').value || '').trim();
-      if (s.req && !val) { $('err').textContent = 'Preencha pra continuar.'; return; }
-      if (s.min && val.length < s.min) { $('err').textContent = 'Conte um pouquinho mais (pelo menos ' + s.min + ' letras).'; return; }
+      if (s.req && !val) { $('err').textContent = T.preencha; return; }
+      if (s.min && val.length < s.min) { $('err').textContent = T.curto.replace(':n', s.min); return; }
       answers[s.k] = val;
     }
     if (idx < visibles().length - 1) { idx++; render(); } else { enviar(); }
   }
 
   async function enviar() {
-    $('next').disabled = true; $('next').textContent = 'Enviando…';
+    $('next').disabled = true; $('next').textContent = T.enviando;
     try {
       const res = await fetch(@json(route('validador.responder', $q->token)), {
         method: 'POST',
         headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},
         body: JSON.stringify(answers),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Não foi possível enviar.');
+      if (!res.ok) throw new Error((PT && (await res.json().catch(() => ({}))).message) || T.falhou);
       const dados = await res.json().catch(() => ({}));
       if (window.fbq) fbq('track', 'Lead');
       $('wizard').hidden = true; $('done').hidden = false;
       setTimeout(() => { window.location.href = dados.oferta || window.location.href; }, 900);
     } catch (e) {
-      $('err').textContent = e.message + ' Tente de novo.';
-      $('next').disabled = false; $('next').textContent = 'Enviar';
+      $('err').textContent = (PT || e.message === T.falhou ? e.message : T.falhou) + ' ' + T.de_novo;
+      $('next').disabled = false; $('next').textContent = T.enviar;
     }
   }
 
@@ -215,8 +208,8 @@
 
   // Boas-vindas: cumprimenta pelo primeiro nome quando o link é de um lead conhecido
   const primeiroNome = (answers.nome || '').trim().split(/\s+/)[0];
-  if (primeiroNome) $('welcomeTitle').textContent = 'Olá, ' + primeiroNome + '!';
-  $('welcomeTempo').textContent = '⏱️ ' + visibles().length + ' perguntas rápidas · cerca de 1 minuto';
+  if (primeiroNome) $('welcomeTitle').textContent = T.ola + ', ' + primeiroNome + '!';
+  $('welcomeTempo').textContent = '⏱️ ' + T.tempo_n.replace(':n', visibles().length);
 
   function comecar() {
     $('welcome').hidden = true;
