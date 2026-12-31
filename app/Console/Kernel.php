@@ -33,6 +33,10 @@ class Kernel extends ConsoleKernel
                  ->dailyAt('04:00')
                  ->withoutOverlapping()
                  ->appendOutputTo(storage_path('logs/demo-estudio.log'));
+
+        // Lembra o dono, no celular, dos leads do dia (só avisa; nunca manda mensagem para lead)
+        $schedule->command('prospeccao:avisar')->dailyAt('09:00')->timezone('America/Sao_Paulo');
+        $schedule->command('prospeccao:avisar --de-novo')->dailyAt('17:00')->timezone('America/Sao_Paulo');
     }
 
     /**

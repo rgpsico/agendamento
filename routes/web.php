@@ -498,6 +498,22 @@ Route::post('/chat/update-control', [ChatController::class, 'updateControl'])
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\VirtualHostController;
 
+// ─── Lista diária de prospecção (celular do administrador; aparelho lembrado por cookie próprio) ───
+Route::redirect('/prospeccao', '/prospeccao/hoje');
+Route::prefix('prospeccao')->controller(\App\Http\Controllers\ProspeccaoController::class)->group(function () {
+    Route::get('/hoje', 'hoje');
+    Route::get('/sw.js', 'serviceWorker');
+    Route::get('/app.webmanifest', 'manifesto');
+    Route::post('/entrar', 'entrar')->middleware('throttle:6,1');
+    // sem CSRF: a página fica aberta por horas; o controller exige cabeçalho próprio e o cookie do aparelho
+    Route::withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])->middleware('throttle:60,1')->group(function () {
+        Route::post('/sair', 'sair');
+        Route::post('/aviso', 'aviso');
+        Route::post('/aviso/testar', 'testarAviso');
+        Route::post('/item/{item}', 'marcar')->whereNumber('item');
+    });
+});
+
 // ─── Super Admin ───────────────────────────────────────────
 Route::prefix('super-admin')->name('super.admin.')->middleware(['auth', 'master'])->group(function () {
     Route::get('/',                               [SuperAdminController::class, 'index'])->name('index');
